@@ -95,13 +95,13 @@ footer{color:var(--mute);font-size:13px}
 @media(max-width:760px){.pick,.teams,.grid2{grid-template-columns:minmax(0,1fr)}.vs{padding:0;text-align:center}.tm.b{grid-template-columns:minmax(0,1fr) auto;text-align:left}.tm.b .sc{order:0}.facts,.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.efig{height:320px}}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V='20261209a';</script>
+const DATA_V='20261209b';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1 id="h1">Any team, any season, one ballpark</h1>
 <p class="lede" id="lede"></p>
-<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#postseason">Postseason &amp; World Series</a><a href="#upsets">Upsets</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#managers">Managers</a><a href="#postseason">Postseason &amp; World Series</a><a href="#upsets">Upsets</a></nav>
 </div></header>
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
@@ -176,6 +176,14 @@ const DATA_V='20261209a';</script>
 <div class="card" style="margin-top:20px"><h2>Standings</h2><p class="note" style="margin:0 0 8px" id="stNote"></p><div class="scroll"><table class="click" id="stTbl"></table></div></div>
 </div></main>
 
+<main class="band" style="padding-top:0" id="vMgr" hidden><div class="wrap">
+<div class="ectl"><div class="grow" style="flex:0 1 360px"><label for="mSel">Manager</label><select id="mSel"></select></div></div>
+<section class="board" style="margin-top:16px"><div class="thead" id="mHead"></div><div class="facts six" id="mFacts"></div></section>
+<div class="card" style="margin-top:20px"><h2>Season by season</h2><p class="note" style="margin:0 0 8px">Records are official (Lahman). Elo is the team's rating over the games this manager ran it (from Retrosheet's game logs; Negro Leagues seasons only when one manager ran the team all year). Tap a season to open its games.</p><div class="scroll"><table class="click" id="mTbl"></table></div></div>
+<div class="card" style="margin-top:20px"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end"><h2 style="margin:0">Every manager</h2><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end"><div><label>Rank by</label><div class="seg" id="mSort"><button data-v="w" aria-pressed="true">Wins</button><button data-v="ti" aria-pressed="false">Titles</button><button data-v="elo" aria-pressed="false">Elo per season</button><button data-v="pct" aria-pressed="false">Win %</button></div></div><div><label>Leagues</label><div class="seg" id="mSet"><button data-v="all" aria-pressed="true">All</button><button data-v="mlb" aria-pressed="false">Major leagues</button><button data-v="nel" aria-pressed="false">Negro Leagues</button></div></div><div><label for="mMin">At least</label><select id="mMin" style="width:auto"><option value="0">any games</option><option value="162">162 games</option><option value="500" selected>500 games</option><option value="1500">1,500 games</option></select></div></div></div>
+<p class="note" style="margin:8px 0 8px" id="mNote"></p><div class="scroll" style="max-height:640px;overflow-y:auto"><table class="click" id="mList"></table></div></div>
+</div></main>
+
 <main class="band" style="padding-top:0" id="vPO" hidden><div class="wrap">
 <div class="ectl"><div><label>Show</label><div class="seg" id="poSort"><button data-v="ws" aria-pressed="true">World Series</button><button data-v="pen" aria-pressed="false">Every pennant</button><button data-v="elo" aria-pressed="false">Champions by Elo</button></div></div></div>
 <div class="card" style="margin-top:16px"><h2 id="poH">Every World Series</h2><p class="note" style="margin:0 0 8px" id="poNote"></p><div class="scroll" style="max-height:640px;overflow-y:auto"><table class="click" id="poTbl"></table></div></div>
@@ -202,8 +210,8 @@ const DATA_V='20261209a';</script>
 'use strict';
 const $=id=>document.getElementById(id);
 const J=f=>fetch(f+'?v='+DATA_V).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.json()});
-let S,C,T,M,SR,U=null;          // seasons, champions, teams, meta, postseason series, upsets
-const TM={}, SX={}, YRS={}, YSIM={}, TF={}, TD={};   // team by id; season row by id|year; seasons per team; simulable seasons; team game files
+let S,C,T,M,SR,MG,U=null;          // seasons, champions, teams, meta, postseason series, upsets
+const MX={}, TM={}, SX={}, YRS={}, YSIM={}, TF={}, TD={};   // team by id; season row by id|year; seasons per team; simulable seasons; team game files
 const MINSIM=20;
 const fmt1=x=>(x>0?'+':'')+x.toFixed(1), fmt2=x=>(x>0?'+':'')+x.toFixed(2), pct=x=>(x*100).toFixed(x>.995||x<.005?1:0)+'%';
 const rec=r=>`${r.w}–${r.l}${r.t?'–'+r.t:''}`;
@@ -216,8 +224,10 @@ const dstr=d=>{d=String(d);return`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6)}`
 const dutc=d=>Date.UTC(Math.floor(d/1e4),Math.floor(d/100)%100-1,d%100);
 const loadTeam=id=>TF[id]||(TF[id]=J('teams/'+id+'.json').then(r=>(TD[id]=r)));
 
-Promise.all(['seasons.json','champions.json','teams.json','meta.json','series.json'].map(J)).then(([s,c,t,m,sr])=>{
-  S=s;C=c;T=t;M=m;SR=sr;
+Promise.all(['seasons.json','champions.json','teams.json','meta.json','series.json','managers.json'].map(J)).then(([s,c,t,m,sr,mg])=>{
+  S=s;C=c;T=t;M=m;SR=sr;MG=mg;
+  for(const x of T)TM[x.id]=x;
+  for(const x of MG)MX[x.id]=x;
   for(const x of T)TM[x.id]=x;
   for(const r of S){SX[r.id+'|'+r.s]=r;(YRS[r.id]=YRS[r.id]||[]).push(r.s);if(r.g>=MINSIM)(YSIM[r.id]=YSIM[r.id]||[]).push(r.s)}
   init();
@@ -237,12 +247,13 @@ function rangeOptions(a,b,from,to){const ys=[];for(let y=M.firstSeason;y<=M.last
 const POL=(po,y,nel)=>({w:y>=2020?'Wild Card Series':'Wild Card Game',d:y===1981?'Division series':'Division Series',l:nel?'League playoff':y>=1969?'LCS':'Playoff',s:nel?'Negro World Series':'World Series'}[po]);
 
 /* ---------------- routing ---------------- */
-const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',postseason:'vPO',upsets:'vUp'};
-const H1={sim:'Any team, any season, one ballpark',elo:'Elo by team, every game since 1876',team:'Team history',season:'One season, game by game',postseason:'Postseason & World Series',upsets:'Biggest upsets'};
+const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',managers:'vMgr',postseason:'vPO',upsets:'vUp'};
+const H1={sim:'Any team, any season, one ballpark',elo:'Elo by team, every game since 1876',team:'Team history',season:'One season, game by game',managers:'Managers',postseason:'Postseason & World Series',upsets:'Biggest upsets'};
 const LEDE={sim:'Pick two major league team-seasons from 1876 to 2025, Negro Leagues included, and play them 10,000 times, as one game or a series. Ratings are built from every game score Retrosheet has.',
 elo:'Up to three franchises, game by game, from their first season to the latest one.',
 team:'Every season a franchise has played, under every name it has had.',
 season:'Every game of one team-season, with the pregame Elo odds, and where it finished among its league.',
+managers:'Every major league and Negro Leagues manager since 1876: official records, pennants, titles, and how far their teams\u2019 Elo rose in the games they ran.',
 postseason:'Every World Series and Negro World Series, every pennant, and how each franchise has done in October.',
 upsets:'The games Elo was surest about, and got wrong.'};
 function route(){
@@ -250,14 +261,14 @@ function route(){
   for(const [k,id] of Object.entries(VIEWS))$(id).hidden=k!==v;
   for(const a of document.querySelectorAll('.tabs a'))a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   $('h1').textContent=H1[v];$('lede').textContent=LEDE[v];
-  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,postseason:drawPO,upsets:drawUp})[v](parts.slice(1));
+  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,managers:routeMgr,postseason:drawPO,upsets:drawUp})[v](parts.slice(1));
 }
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function init(){
   $('mK').textContent=`K = ${M.K} and ${M.HFA} Elo of home field`;$('mNew').textContent=M.newTeam;$('mR').textContent=M.nbR.toFixed(1);
   $('mHfa').textContent=`${((Math.sqrt(M.runHfa)-1)*100).toFixed(1)}% more runs`;
   $('thru').textContent=`Data runs through the ${M.lastSeason} World Series (${new Date(M.lastDate+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}); ${M.lastSeason+1} will be added when Retrosheet publishes it.`;
-  setupSim();setupElo();setupTeam();setupSeason();setupPO();setupUp();
+  setupSim();setupElo();setupTeam();setupSeason();setupMgr();setupPO();setupUp();
   addEventListener('hashchange',route);route();
   addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(!$('vElo').hidden)drawElo();if(!$('vSim').hidden&&lastSim)drawHist(lastSim);if(!$('vUp').hidden)drawUpChart()},150)});
 }
@@ -358,7 +369,7 @@ function runSim(){
   $('pA').textContent=pct(pA);$('pB').textContent=pct(1-pA);
   $('board').hidden=$('detail').hidden=false;$('status').hidden=true;
   drawHist(lastSim);
-  const rows=[['League',x=>esc(M.leagues[x.lg]||x.lg)],['Record',x=>rec(x)+(isNel(x.lg)?' <small style="color:var(--mute)">(games found)</small>':'')],['Postseason games',x=>x.pw+x.pl?`${x.pw}–${x.pl}`:'—'],['Finish',x=>esc(x.res||'—')],['Runs per game',x=>(x.rs/x.g).toFixed(2)],['Allowed per game',x=>(x.ra/x.g).toFixed(2)],['League average',x=>x.mu.toFixed(2)],['Offense',x=>fmt2(offR(x))],['Run prevention',x=>fmt2(defR(x))],['Net',x=>fmt2(offR(x)+defR(x))],['Elo at end',x=>Math.round(x.eloEnd)],['Peak Elo',x=>Math.round(x.peak)]];
+  const rows=[['League',x=>esc(M.leagues[x.lg]||x.lg)],['Record',x=>rec(x)+(isNel(x.lg)?' <small style="color:var(--mute)">(games found)</small>':'')],['Postseason games',x=>x.pw+x.pl?`${x.pw}–${x.pl}`:'—'],['Finish',x=>esc(x.res||'—')],['Manager',x=>x.mg?x.mg.map(m=>esc(MX[m[0]]?.nm||m[0])).join(', '):'—'],['Runs per game',x=>(x.rs/x.g).toFixed(2)],['Allowed per game',x=>(x.ra/x.g).toFixed(2)],['League average',x=>x.mu.toFixed(2)],['Offense',x=>fmt2(offR(x))],['Run prevention',x=>fmt2(defR(x))],['Net',x=>fmt2(offR(x)+defR(x))],['Elo at end',x=>Math.round(x.eloEnd)],['Peak Elo',x=>Math.round(x.peak)]];
   $('tape').innerHTML=`<thead><tr><th></th><th>${a.s} ${esc(a.nm)}</th><th>${b.s} ${esc(b.nm)}</th></tr></thead><tbody>${rows.map(([k,f])=>`<tr><td>${k}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`).join('')}</tbody>`;
 }
 function gameP(a,b,model){const [la,lb]=project(a,b,0,model);let w=0;for(let i=0;i<4000;i++){const [x,y]=playGame(la,lb);if(x>y)w++}return w/4000}
@@ -443,7 +454,7 @@ function routeTeam(p){
   $('hHead').innerHTML=`${esc(t.nm)}<small>${t.first}–${t.last}${t.names.length>1?' · also '+t.names.slice(0,-1).map(n=>esc(n[2])+' ('+n[0]+(n[1]>n[0]?'–'+n[1]:'')+')').join(', '):''}</small>`;
   $('hFacts').innerHTML=[[`${sum('w')}–${sum('l')}${sum('t')?'–'+sum('t'):''}`,t.nel?'Regular season (games found)':'Regular season'],[`${sum('pw')}–${sum('pl')}`,'Postseason games'],[`${sw} of ${sr.length}`,'Postseason series won'],[ss.filter(r=>r.pen).length,'Pennants'],[`${titles.length} of ${ws}`,t.nel?'Negro World Series won':'World Series won'],[`${best.s} · ${Math.round(best.eloEnd)}`,'Best season by Elo']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
   $('hNote').textContent=t.nel?'Records count the games Retrosheet has found; the official record (from Seamheads, via Lahman) is in brackets when it differs. Tap a season to open its games.':'Tap a season to open its games.';
-  $('hTbl').innerHTML=`<thead><tr><th>Season</th><th class="l">Name</th><th>Lg</th><th>Record</th><th>RS</th><th>RA</th><th>Off</th><th>Prev</th><th>Elo start</th><th>Elo end</th><th class="l">Finish</th></tr></thead><tbody>${[...ss].reverse().map(r=>`<tr data-y="${r.s}"><td>${r.s}</td><td class="l">${esc(r.nm)}</td><td>${lgS(r.lg)}</td><td>${rec(r)}${(r.lw!==r.w||r.ll!==r.l)&&isNel(r.lg)?` <small style="color:var(--mute)">(${r.lw}–${r.ll})</small>`:''}</td><td>${r.rs}</td><td>${r.ra}</td><td>${fmt2(offR(r))}</td><td>${fmt2(defR(r))}</td><td>${Math.round(r.eloStart)}</td><td class="${r.eloEnd>r.eloStart?'w':'lo'}">${Math.round(r.eloEnd)}</td><td class="l">${r.champ?'<span class="trophy">🏆</span> ':''}${esc(r.res)}</td></tr>`).join('')}</tbody>`;
+  $('hTbl').innerHTML=`<thead><tr><th>Season</th><th class="l">Name</th><th>Lg</th><th>Record</th><th>RS</th><th>RA</th><th>Off</th><th>Prev</th><th>Elo start</th><th>Elo end</th><th class="l">Manager</th><th class="l">Finish</th></tr></thead><tbody>${[...ss].reverse().map(r=>`<tr data-y="${r.s}"><td>${r.s}</td><td class="l">${esc(r.nm)}</td><td>${lgS(r.lg)}</td><td>${rec(r)}${(r.lw!==r.w||r.ll!==r.l)&&isNel(r.lg)?` <small style="color:var(--mute)">(${r.lw}–${r.ll})</small>`:''}</td><td>${r.rs}</td><td>${r.ra}</td><td>${fmt2(offR(r))}</td><td>${fmt2(defR(r))}</td><td>${Math.round(r.eloStart)}</td><td class="${r.eloEnd>r.eloStart?'w':'lo'}">${Math.round(r.eloEnd)}</td><td class="l">${mgrLinks(r,false)}</td><td class="l">${r.champ?'<span class="trophy">🏆</span> ':''}${esc(r.res)}</td></tr>`).join('')}</tbody>`;
 }
 
 /* ---------------- season ---------------- */
@@ -462,7 +473,7 @@ function routeSeason(p){
   let y=+p[1];if(!SX[id+'|'+y])y=YRS[id][YRS[id].length-1];$('sYear').value=y;
   const r=SX[id+'|'+y],t=TM[id],nel=isNel(r.lg);document.documentElement.style.setProperty('--a',t.c1);
   $('sSim').disabled=r.g<MINSIM;
-  $('sHead').innerHTML=`${y} ${esc(r.nm)}<small>${esc(M.leagues[r.lg]||r.lg)}${r.res?' · '+esc(r.res):''}${r.champ?' 🏆':''}</small>`;
+  $('sHead').innerHTML=`${y} ${esc(r.nm)}<small>${esc(M.leagues[r.lg]||r.lg)}${r.res?' · '+esc(r.res):''}${r.champ?' 🏆':''}${r.mg?' · Managed by '+mgrLinks(r,true):''}</small>`;
   const rk=S.filter(x=>x.s===y&&isNel(x.lg)===nel).sort((a,b)=>b.eloEnd-a.eloEnd);
   $('sFacts').innerHTML=[[rec(r)+(nel&&(r.lw!==r.w||r.ll!==r.l)?` <small style="font-size:15px">(${r.lw}–${r.ll})</small>`:''),nel?'Record in games found (official)':'Regular season'],[r.pw+r.pl?`${r.pw}–${r.pl}`:'—','Postseason games'],[`${(r.rs/r.g).toFixed(2)} / ${(r.ra/r.g).toFixed(2)}`,'Runs for / against per game'],[`${fmt2(offR(r))} / ${fmt2(defR(r))}`,'Offense / run prevention'],[`${Math.round(r.eloStart)} → ${Math.round(r.eloEnd)}`,'Elo, first game to last'],[`${rk.indexOf(r)+1} of ${rk.length}`,'Rank by end Elo']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
   $('sTbl').innerHTML='<tbody><tr><td>Loading games…</td></tr></tbody>';
@@ -471,6 +482,42 @@ function routeSeason(p){
       return`<tr><td>${dstr(g[0]).slice(5).replace('-','/')}</td><td class="l">${g[5]?'<b>'+POL(g[5],y,nel)+'</b> ':''}${g[2]===0?'at ':'vs '}<a href="#season/${opp}/${y}">${esc(tname(opp,y))}</a>${g[2]===2?' (neutral)':''}</td><td class="${res==='W'?'w':res==='L'?'lo':''}">${res} ${my}–${th}</td><td>${pct(g[8])}</td><td>${Math.round(g[7])}</td><td>${fmt1(g[7]-g[6])}</td></tr>`}).join('')}</tbody>`}).catch(e=>{$('sTbl').innerHTML='<tbody><tr><td>Could not load the games.</td></tr></tbody>';console.error(e)});
   $('stNote').textContent=`Every ${nel?'Negro Leagues club':'major league team'} that played in ${y}, by Elo after its last game. Tap a team for its season.`;
   $('stTbl').innerHTML=`<thead><tr><th>#</th><th class="l">Team</th><th>Lg</th><th>Record</th><th>Off</th><th>Prev</th><th>Elo</th><th class="l">Finish</th></tr></thead><tbody>${rk.map((x,i)=>`<tr data-id="${x.id}" class="${x.id===id?'sel':''}"><td>${i+1}</td><td class="l">${esc(x.nm)}</td><td>${lgS(x.lg)}</td><td>${rec(x)}</td><td>${fmt2(offR(x))}</td><td>${fmt2(defR(x))}</td><td>${Math.round(x.eloEnd)}</td><td class="l">${x.champ?'🏆 ':''}${esc(x.res)}</td></tr>`).join('')}</tbody>`;
+}
+
+/* ---------------- managers ---------------- */
+function TM_NEL(id){return !!TM[id]?.nel}
+function mgrLinks(r,rec){return(r.mg||[]).map(m=>`<a href="#managers/${m[0]}">${esc(MX[m[0]]?.nm||m[0])}</a>${rec&&r.mg.length>1?` (${m[1]}–${m[2]})`:''}`).join(', ')}
+const mPct=m=>m.w+m.l?m.w/(m.w+m.l):0, mElo=m=>m.fr>=.5?m.d/m.fr:null;
+const pct3=x=>x.toFixed(3).replace(/^0/,'');
+function setupMgr(){
+  for(const x of MG){const st=x.st,sum=i=>st.reduce((a,r)=>a+r[i],0);
+    const fr=st.reduce((a,r)=>{const t=SX[r[0]+'|'+r[1]];return a+(t&&r[10]?r[10]/(t.g+t.pw+t.pl):0)},0);
+    Object.assign(x,{w:sum(2),l:sum(3),g:sum(4),d:sum(9),eg:sum(10),fr,pw:sum(11),pl:sum(12),pen:sum(13),ti:sum(14),s0:st[0][1],s1:st.at(-1)[1],nel:st.every(r=>TM_NEL(r[0]))})}
+  const by=[...MG].sort((a,b)=>a.nm.split(' ').pop().localeCompare(b.nm.split(' ').pop())||a.nm.localeCompare(b.nm));
+  $('mSel').innerHTML=by.map(m=>`<option value="${m.id}">${esc(m.nm)} (${m.s0}${m.s1>m.s0?'–'+m.s1:''})</option>`).join('');
+  $('mSel').onchange=()=>go('managers/'+$('mSel').value);
+  seg('mSort',drawMgrList);seg('mSet',drawMgrList);$('mMin').onchange=drawMgrList;
+  $('mList').onclick=e=>{const tr=e.target.closest('tr[data-id]');if(tr){go('managers/'+tr.dataset.id);scrollTo({top:0,behavior:'smooth'})}};
+  $('mTbl').onclick=e=>{if(e.target.closest('a'))return;const tr=e.target.closest('tr[data-k]');if(tr){const [id,y]=tr.dataset.k.split('|');go(`season/${id}/${y}`)}};
+}
+function routeMgr(p){
+  const m=MX[p[0]]||MG[0];$('mSel').value=m.id;
+  const lastT=m.st.at(-1)[0];document.documentElement.style.setProperty('--a',TM[lastT]?.c1||'#555');
+  const teams=[];for(const x of m.st){const n=tname(x[0],x[1]);if(!teams.includes(n))teams.push(n)}
+  const e=mElo(m);
+  $('mHead').innerHTML=`${esc(m.nm)}<small>${m.s0}${m.s1>m.s0?'–'+m.s1:''} · ${teams.map(esc).join(', ')}</small>`;
+  $('mFacts').innerHTML=[[`${m.w}–${m.l}`,`Record (${m.w+m.l?pct3(mPct(m)):'—'})`],[m.pw+m.pl?`${m.pw}–${m.pl}`:'—','Postseason games'],[m.pen,'Pennants'],[m.ti,m.nel?'Negro World Series won':'World Series won'],[e===null?'—':fmt1(e),'Elo per season'],[new Set(m.st.map(x=>x[1])).size,'Seasons']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  $('mTbl').innerHTML=`<thead><tr><th>Season</th><th class="l">Team</th><th>Lg</th><th>Record</th><th>Elo</th><th>Change</th><th class="l">Finish</th></tr></thead><tbody>${[...m.st].reverse().map(x=>{const r=SX[x[0]+'|'+x[1]],part=r&&r.mg&&r.mg.length>1;
+    return`<tr data-k="${x[0]}|${x[1]}"><td>${x[1]}</td><td class="l"><span class="sw" style="background:${TM[x[0]]?.c1||'#888'}"></span>${esc(tname(x[0],x[1]))}${part?` <small style="color:var(--mute)">(part, with ${r.mg.filter(q=>q[0]!==m.id).map(q=>esc(MX[q[0]]?.nm.split(' ').pop()||q[0])).join(', ')})</small>`:''}</td><td>${r?lgS(r.lg):''}</td><td>${x[2]}–${x[3]}</td><td>${x[7]===null?'—':Math.round(x[7])+' → '+Math.round(x[8])}</td><td class="${x[10]?(x[9]>0?'w':'lo'):''}">${x[10]?fmt1(x[9]):'—'}</td><td class="l">${x[6]&&r?(r.champ?'🏆 ':'')+esc(r.res):''}</td></tr>`}).join('')}</tbody>`;
+  drawMgrList();
+}
+function drawMgrList(){
+  const by=segv('mSort'),set=segv('mSet'),min=+$('mMin').value;
+  let list=MG.filter(m=>m.g>=min&&(set==='all'||(set==='nel')===m.nel));
+  const key={w:m=>m.w,ti:m=>m.ti*1000+m.pen,elo:m=>mElo(m)??-1e9,pct:mPct}[by];list.sort((a,b)=>key(b)-key(a)||b.w-a.w);
+  $('mNote').textContent=`${list.length} managers${min?` with at least ${min.toLocaleString()} games`:''}. Elo per season is the Elo their teams gained or lost in the games they managed, per full season managed (offseason drift not counted; at least half a season). Titles are World Series (1884–90 included) and Negro World Series. Tap a row for the manager.`;
+  const cur=$('mSel').value;
+  $('mList').innerHTML=`<thead><tr><th>#</th><th class="l">Manager</th><th>Seasons</th><th>W–L</th><th>Pct</th><th>Pennants</th><th>Titles</th><th>Postseason</th><th>Elo per season</th></tr></thead><tbody>${list.slice(0,300).map((m,i)=>{const e=mElo(m);return`<tr data-id="${m.id}" class="${m.id===cur?'sel':''}"><td>${i+1}</td><td class="l">${esc(m.nm)}</td><td>${m.s0}${m.s1>m.s0?'–'+m.s1:''}</td><td>${m.w}–${m.l}</td><td>${m.w+m.l?pct3(mPct(m)):'—'}</td><td>${m.pen}</td><td>${m.ti}</td><td>${m.pw+m.pl?m.pw+'–'+m.pl:'—'}</td><td>${e===null?'—':fmt1(e)}</td></tr>`}).join('')}</tbody>`;
 }
 
 /* ---------------- postseason ---------------- */

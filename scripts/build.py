@@ -4,7 +4,7 @@ python -I scripts/build.py raw .
 
 raw/gl1871_2025/*.txt         Retrosheet game logs (regular season gl1876-gl2025, postseason glwc/gldv/gllc/glws)
 raw/negroleagues/gameinfo.csv Retrosheet Negro Leagues game file
-raw/lahman/Teams.csv, SeriesPost.csv, TeamsFranchises.csv   Lahman Baseball Database 2025 (CC BY-SA 3.0)
+raw/lahman/Teams.csv, SeriesPost.csv, TeamsFranchises.csv, Managers.csv, People.csv   Lahman Baseball Database 2025 (CC BY-SA 3.0)
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet.
 Interested parties may contact Retrosheet at "www.retrosheet.org".
@@ -55,7 +55,8 @@ def load(raw, by_retro):
                 continue
             v, h = by_retro[(s, row[3])], by_retro[(s, row[6])]
             games.append(dict(season=s, date=row[0], n=row[1], home=h['franchID'], away=v['franchID'],
-                              hlg=row[7], alg=row[4], hs=int(row[10]), as_=int(row[9]), park=row[16], po=po, neutral=0))
+                              hlg=row[7], alg=row[4], hs=int(row[10]), as_=int(row[9]), park=row[16], po=po, neutral=0,
+                              hm=row[91], am=row[89]))  # managers' Retrosheet ids
     skipped = Counter()
     for g in csv.DictReader(open(os.path.join(raw, 'negroleagues', 'gameinfo.csv'), encoding='utf8')):
         s = int(g['season'])
@@ -378,9 +379,80 @@ def main(raw, out):
     w('upsets.json', ulist)
     w('teams.json', sorted(teams.values(), key=lambda e: (not e['active'], e['nm'])))
     w('meta.json', meta)
+    managers(raw, out, games, lteams, tid_map, ts, seasons, w)
     print(f"{len(games)} games, {len(seasons)} team-seasons, {len(champs)} champions/pennants, {len(ulist)} upset rows, through {meta['lastDate']}")
     return games
 
+
+def managers(raw, out, games, lteams, tid_map, ts, seasons, w):
+    """managers.json from Lahman Managers.csv (official records, Negro Leagues included) and the game
+    logs' manager of every MLB game (Elo gained and postseason record). Pennants and titles go to the
+    manager of the team's last game (Negro Leagues: its last manager in Lahman)."""
+    rd = lambda f: list(csv.DictReader(open(os.path.join(raw, 'lahman', f), encoding='utf-8-sig')))
+    people = {r['playerID']: r for r in rd('People.csv')}
+    by_retro = {r['retroID']: r['playerID'] for r in people.values() if r['retroID']}
+    rows = [r for r in rd('Managers.csv') if r['lgID'] != 'NA']
+    # per manager, franchise and season, from the games
+    per = defaultdict(lambda: dict(g=0, d=0.0, pw=0, pl=0, first=None, last=None))
+    last_mgr = {}   # who managed the team's last game
+    for g in games:
+        if 'hm' not in g:
+            continue
+        for side, mid in (('home', g['hm']), ('away', g['am'])):
+            pid = by_retro.get(mid)
+            if not pid:
+                continue
+            pre, post = (g['hpre'], g['hpost']) if side == 'home' else (g['apre'], g['apost'])
+            last_mgr[(g[side], g['season'])] = pid
+            x = per[(pid, g[side], g['season'])]
+            x['g'] += 1
+            x['d'] += post - pre
+            if x['first'] is None:
+                x['first'] = pre
+            x['last'] = post
+            if g['po']:
+                mine, theirs = (g['hs'], g['as_']) if side == 'home' else (g['as_'], g['hs'])
+                if mine > theirs:
+                    x['pw'] += 1
+                elif mine < theirs:
+                    x['pl'] += 1
+    srow = {(r['id'], r['s']): r for r in seasons}
+    by_ts = defaultdict(list)
+    for r in rows:
+        fid = tid_map.get((int(r['yearID']), r['teamID']))
+        if fid and (fid, int(r['yearID'])) in ts:
+            by_ts[(fid, int(r['yearID']))].append(r)
+    mgrs = {}
+    for (fid, s), rs in by_ts.items():
+        rs.sort(key=lambda r: int(r['inseason']))
+        sr = srow[(fid, s)]
+        sr['mg'] = [[r['playerID'], int(r['W']), int(r['L'])] for r in rs]
+        lm = last_mgr.get((fid, s))
+        fin = max((i for i, r in enumerate(rs) if r['playerID'] == lm), default=len(rs) - 1)
+        for i, r in enumerate(rs):
+            pid = r['playerID']
+            pp = people[pid]
+            m = mgrs.setdefault(pid, dict(id=pid, nm=f"{pp['nameFirst']} {pp['nameLast']}".strip(), st=[]))
+            final = i == fin
+            x = per.get((pid, fid, s))
+            if x and x['g']:
+                e0, e1, d, eg, pw, pl = x['first'], x['last'], x['d'], x['g'], x['pw'], x['pl']
+            elif len(rs) == 1:   # Negro Leagues: no game-by-game manager, but one manager all season
+                e0, e1, d, eg, pw, pl = sr['eloStart'], sr['eloEnd'], sr['eloEnd'] - sr['eloStart'], sr['g'] + sr['pw'] + sr['pl'], sr['pw'], sr['pl']
+            else:
+                e0 = e1 = None
+                d, eg, pw, pl = 0.0, 0, 0, 0
+            m['st'].append([fid, s, int(r['W']), int(r['L']), int(r['G']), int(r['inseason']), int(final),
+                            None if e0 is None else round(e0, 1), None if e1 is None else round(e1, 1), round(d, 1), eg, pw, pl,
+                            int(final and sr['pen']), int(final and sr['champ'])])
+    out_l = []
+    for m in mgrs.values():
+        st = sorted(m['st'], key=lambda x: (x[1], x[5]))
+        out_l.append(dict(id=m['id'], nm=m['nm'], st=st))
+    out_l.sort(key=lambda m: -sum(x[2] for x in m['st']))
+    w('managers.json', out_l)
+    w('seasons.json', seasons)
+    print(f'{len(out_l)} managers')
 
 if __name__ == '__main__':
     main(sys.argv[1], sys.argv[2])
