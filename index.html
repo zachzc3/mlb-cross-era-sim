@@ -95,7 +95,7 @@ footer{color:var(--mute);font-size:13px}
 @media(max-width:760px){.pick,.teams,.grid2{grid-template-columns:minmax(0,1fr)}.vs{padding:0;text-align:center}.tm.b{grid-template-columns:minmax(0,1fr) auto;text-align:left}.tm.b .sc{order:0}.facts,.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.efig{height:320px}}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V='20261209c';</script>
+const DATA_V='20261209d';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
@@ -130,7 +130,7 @@ const DATA_V='20261209c';</script>
 <div class="grid2" id="detail" hidden>
   <div class="card"><h2 id="histH">How the 10,000 games ended</h2><div class="fig" id="hist"><svg id="hsvg" role="img" aria-label="Histogram of simulated results"></svg><div class="tip" id="histTip" hidden></div></div><p class="note" id="histNote"></p></div>
   <div class="card"><h2>Tale of the tape</h2><div class="scroll"><table id="tape"></table></div>
-  <p class="note">Offense and run prevention are runs per game better than an average team in the same league and season, adjusted for opponents and home field. Elo is after the team's last game, postseason included.</p></div>
+  <p class="note">Offense and run prevention are runs per game better than an average team in the same league and season, adjusted for opponents, home field and home park. Elo is after the team's last game, postseason included.</p></div>
 </div>
 <section style="margin-top:34px" class="card">
   <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end"><h2 style="margin:0">Best team-seasons</h2><div><label for="bestEra">Seasons</label><select id="bestEra" style="width:auto"><option value="1876-2025-all">All-time, every league</option><option value="1901-2025-alnl">AL and NL since 1901</option><option value="1969-2025-alnl">Division era, 1969–2025</option><option value="1995-2025-alnl">Wild-card era, 1995–2025</option><option value="1920-1968-alnl">AL and NL, 1920–1968</option><option value="1901-1919-alnl">Deadball era, 1901–1919</option><option value="1876-1900-mlb">19th century</option><option value="1920-1948-nel">Negro Leagues, 1920–1948</option></select></div></div>
@@ -141,8 +141,8 @@ const DATA_V='20261209c';</script>
 <section class="method" style="margin-top:34px">
   <h2>How it works, and what it can't know</h2>
   <p><b>Elo.</b> Every National League team starts at 1500 in 1876, and each new major league (the American Association in 1882, the Union Association in 1884, the Players' League in 1890, the American League in 1901, the Federal League in 1914 and the Negro Leagues in 1920) starts its first clubs at 1500 too; a club joining an existing league starts at <span id="mNew"></span>. After each game the winner takes points from the loser, a little more for a bigger margin and an upset, with <span id="mK"></span>. Seasons shorter than 158 games per team get a bigger K in proportion (up to four times), so a 60-game season moves a rating about as far as a full one. Each offseason a rating drifts a third of the way back toward 1500. K, home field and the short-season scaling were picked by how well they predicted every game.</p>
-  <p><b>Run ratings.</b> For each league and season, every team gets an offense and a run-prevention multiplier, fitted from that season's scores with a Poisson model that adjusts for opponents and home field and shrinks every team a little toward average. Before interleague play (1997) each league is fitted on its own.</p>
-  <p><b>The simulation.</b> Each team's expected runs are the average of the two seasons' scoring levels, times its offense and the other side's run prevention, with <span id="mHfa"></span> for the home team. The Elo model instead turns the Elo win chance into a split of the same total through the Pythagorean formula (exponent from Pythagenpat). Blend takes the geometric mean of the two. Runs are drawn from a negative binomial, which allows for more blowouts and shutouts than a Poisson would (dispersion <span id="mR"></span>, fitted to games since 1950), and a tie after nine goes to extra innings, one inning at a time. A series is played 2–3–2 (best of 7) or 2–2–1 (best of 5).</p>
+  <p><b>Run ratings.</b> For each league and season, every team gets an offense and a run-prevention multiplier, fitted from that season's scores with a Poisson model that adjusts for opponents, home field and the park (so a Coors Field lineup isn't overrated and a Petco Park staff isn't either) and shrinks every team a little toward average. A park's run factor is runs per game there over the same home teams' road games, pooled over three seasons and shrunk toward average. Before interleague play (1997) each league is fitted on its own.</p>
+  <p><b>The simulation.</b> Each team's expected runs are the average of the two seasons' scoring levels, times its offense and the other side's run prevention, with <span id="mHfa"></span> for the home team. A game at a team's home park is played at that park's run factor for that season; a neutral game at an average park. The Elo model instead turns the Elo win chance into a split of the same total through the Pythagorean formula (exponent from Pythagenpat). Blend takes the geometric mean of the two. Runs are drawn from a negative binomial, which allows for more blowouts and shutouts than a Poisson would (dispersion <span id="mR"></span>, fitted to games since 1950), and a tie after nine goes to extra innings, one inning at a time. A series is played 2–3–2 (best of 7) or 2–2–1 (best of 5).</p>
   <p><b>The big caveat.</b> Every rating measures a team against its own league that same year. Comparing seasons assumes the average team stayed equally good, which misses integration, night games, expansion, the mound being lowered, the designated hitter, the bullpen revolution and everything else. The further apart two eras are, the shakier that gets. Negro Leagues clubs are rated only against each other, and only over the games Retrosheet has found so far, which is close to complete from 1933 to 1948 and thin before. <span id="thru"></span></p>
 </section>
 </div></main>
@@ -318,7 +318,7 @@ function rpois(l){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while
 const rnb=l=>rpois(rgamma(M.nbR)*l/M.nbR);
 /* expected runs for A and B; h = +1 A at home, -1 B at home, 0 neutral */
 function project(a,b,h,model){
-  const env=(a.mu+b.mu)/2, hf=Math.sqrt(M.runHfa), ha=h>0?hf:h<0?1/hf:1;
+  const env=(a.mu+b.mu)/2*(h>0?a.pf||1:h<0?b.pf||1:1), hf=Math.sqrt(M.runHfa), ha=h>0?hf:h<0?1/hf:1;
   const ra=env*a.off*b.def*ha, rb=env*b.off*a.def/ha;
   const tot=ra+rb, x=Math.pow(tot,.287);
   const pe=1/(1+Math.pow(10,-(a.eloEnd-b.eloEnd+h*M.HFA)/400)), rho=Math.pow(pe/(1-pe),1/x);
@@ -360,7 +360,7 @@ function runSim(){
     const sorted=[...margins].sort((p,q)=>p-q);
     lastSim={bins,a,b,tickEvery:2,tipf:(bn)=>`${bn.k>0?esc(a.nm):esc(b.nm)} by ${Math.abs(bn.k)}${Math.abs(bn.k)===10?'+':''}: ${(bn.v/100).toFixed(1)}% of games`};
     $('histH').textContent='How the 10,000 games ended';
-    $('histNote').textContent=`Final margin in runs, A minus B (10+ grouped). Half the games land between ${sorted[2500]} and ${sorted[7500]}. Expected runs: ${la.toFixed(2)} to ${lb.toFixed(2)}.`;
+    $('histNote').textContent=`Final margin in runs, A minus B (10+ grouped). Half the games land between ${sorted[2500]} and ${sorted[7500]}. Expected runs: ${la.toFixed(2)} to ${lb.toFixed(2)}${site==='n'?' at an average park':` at ${esc(PX[(site==='a'?a:b).pk]?.nm||'the home park')} (run factor ${((site==='a'?a:b).pf||1).toFixed(2)})`}.`;
   }else{
     const need=fmt==='s7'?4:3,homeA=fmt==='s7'?[1,1,0,0,0,1,1]:[1,1,0,0,1];
     const L={1:project(a,b,1,model),[-1]:project(a,b,-1,model),0:project(a,b,0,model)};
@@ -380,7 +380,7 @@ function runSim(){
   $('pA').textContent=pct(pA);$('pB').textContent=pct(1-pA);
   $('board').hidden=$('detail').hidden=false;$('status').hidden=true;
   drawHist(lastSim);
-  const rows=[['League',x=>esc(M.leagues[x.lg]||x.lg)],['Record',x=>rec(x)+(isNel(x.lg)?' <small style="color:var(--mute)">(games found)</small>':'')],['Postseason games',x=>x.pw+x.pl?`${x.pw}–${x.pl}`:'—'],['Finish',x=>esc(x.res||'—')],['Home park',x=>x.pk?esc(PX[x.pk]?.nm||x.pk):'—'],['Home / road',x=>x.hw!==undefined?`${x.hw}–${x.hl} / ${x.aw}–${x.al}`:'—'],['Manager',x=>x.mg?x.mg.map(m=>esc(MX[m[0]]?.nm||m[0])).join(', '):'—'],['Runs per game',x=>(x.rs/x.g).toFixed(2)],['Allowed per game',x=>(x.ra/x.g).toFixed(2)],['League average',x=>x.mu.toFixed(2)],['Offense',x=>fmt2(offR(x))],['Run prevention',x=>fmt2(defR(x))],['Net',x=>fmt2(offR(x)+defR(x))],['Elo at end',x=>Math.round(x.eloEnd)],['Peak Elo',x=>Math.round(x.peak)]];
+  const rows=[['League',x=>esc(M.leagues[x.lg]||x.lg)],['Record',x=>rec(x)+(isNel(x.lg)?' <small style="color:var(--mute)">(games found)</small>':'')],['Postseason games',x=>x.pw+x.pl?`${x.pw}–${x.pl}`:'—'],['Finish',x=>esc(x.res||'—')],['Home park',x=>x.pk?`${esc(PX[x.pk]?.nm||x.pk)} <small style="color:var(--mute)">(run factor ${(x.pf||1).toFixed(2)})</small>`:'—'],['Home / road',x=>x.hw!==undefined?`${x.hw}–${x.hl} / ${x.aw}–${x.al}`:'—'],['Manager',x=>x.mg?x.mg.map(m=>esc(MX[m[0]]?.nm||m[0])).join(', '):'—'],['Runs per game',x=>(x.rs/x.g).toFixed(2)],['Allowed per game',x=>(x.ra/x.g).toFixed(2)],['League average',x=>x.mu.toFixed(2)],['Offense',x=>fmt2(offR(x))],['Run prevention',x=>fmt2(defR(x))],['Net',x=>fmt2(offR(x)+defR(x))],['Elo at end',x=>Math.round(x.eloEnd)],['Peak Elo',x=>Math.round(x.peak)]];
   $('tape').innerHTML=`<thead><tr><th></th><th>${a.s} ${esc(a.nm)}</th><th>${b.s} ${esc(b.nm)}</th></tr></thead><tbody>${rows.map(([k,f])=>`<tr><td>${k}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`).join('')}</tbody>`;
 }
 function gameP(a,b,model){const [la,lb]=project(a,b,0,model);let w=0;for(let i=0;i<4000;i++){const [x,y]=playGame(la,lb);if(x>y)w++}return w/4000}

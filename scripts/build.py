@@ -127,8 +127,49 @@ def run_elo(games, K=K, HFA=HFA, REGRESS=REGRESS, NEW_TEAM=NEW_TEAM, mov=True, k
         elo[g['home']], elo[g['away']] = h + d, a - d
 
 
+def park_factors(games):
+    """Run factor of every park-season: runs per game there / runs per game in the same home teams' road games,
+    pooled over the season before and after and shrunk toward 1 by 150 games. Stored on each game as g['pf']
+    (neutral sites 1). Returns {(team, season): games-weighted factor of its home games}."""
+    road = defaultdict(lambda: [0, 0])
+    home = defaultdict(lambda: [0, 0])
+    for g in games:
+        if g['po'] or g['neutral']:
+            continue
+        road[(g['away'], g['season'])][0] += 1
+        road[(g['away'], g['season'])][1] += g['hs'] + g['as_']
+    for g in games:
+        if g['po'] or g['neutral']:
+            continue
+        rd = road[(g['home'], g['season'])]
+        if rd[0] < 10:
+            continue
+        h = home[(g['park'], g['season'])]
+        h[0] += g['hs'] + g['as_']
+        h[1] += rd[1] / rd[0]          # expected runs in this game at an average park
+    pf = {}
+    for (park, s) in home:
+        num = sum(home[(park, y)][0] for y in (s - 1, s, s + 1) if (park, y) in home)
+        den = sum(home[(park, y)][1] for y in (s - 1, s, s + 1) if (park, y) in home)
+        pf[(park, s)] = (num, den)
+    cnt = Counter((g['park'], g['season']) for g in games if not g['po'] and not g['neutral'])
+    out = {}
+    for (park, s), (num, den) in pf.items():
+        n = sum(cnt.get((park, y), 0) for y in (s - 1, s, s + 1))
+        raw = num / den
+        out[(park, s)] = 1 + (raw - 1) * n / (n + 150)
+    tpf = defaultdict(lambda: [0, 0.0])
+    for g in games:
+        g['pf'] = 1.0 if g['neutral'] else out.get((g['park'], g['season']), 1.0)
+        if not g['po'] and not g['neutral']:
+            x = tpf[(g['home'], g['season'])]
+            x[0] += 1
+            x[1] += g['pf']
+    return {k: v[1] / v[0] for k, v in tpf.items()}
+
+
 def run_ratings(games):
-    """Per season and league: runs = mu * home * off(team) * def(opp), a Poisson fit with a prior of
+    """Per season and league: runs = mu * home * park * off(team) * def(opp), park from park_factors, a Poisson fit with a prior of
     12 games at the league average. Leagues are fitted apart before 1997 (no interleague play) and
     together after. Returns {(season, group): {mu, hfa, off, deff}} and group of each team-season."""
     by = defaultdict(list)
@@ -154,13 +195,13 @@ def run_ratings(games):
         teams = sorted({t for g in gs for t in (g['home'], g['away'])})
         ix = {t: i for i, t in enumerate(teams)}
         n = len(teams)
-        sc = np.array([[ix[g['home']], ix[g['away']], g['hs'], g['as_'], 0 if g['neutral'] else 1] for g in gs], dtype=float)
-        hi, ai, hs, as_, hm = sc[:, 0].astype(int), sc[:, 1].astype(int), sc[:, 2], sc[:, 3], sc[:, 4]
-        mu = (hs.sum() + as_.sum()) / (2 * len(gs))
+        sc = np.array([[ix[g['home']], ix[g['away']], g['hs'], g['as_'], 0 if g['neutral'] else 1, g.get('pf', 1.0)] for g in gs], dtype=float)
+        hi, ai, hs, as_, hm, pf = sc[:, 0].astype(int), sc[:, 1].astype(int), sc[:, 2], sc[:, 3], sc[:, 4], sc[:, 5]
+        mu = (hs.sum() + as_.sum()) / (2 * pf.sum())   # runs per team-game in a neutral park
         off, de, hf = np.ones(n), np.ones(n), 1.0
         for _ in range(60):
-            hmul = np.where(hm == 1, math.sqrt(hf), 1.0)
-            amul = np.where(hm == 1, 1 / math.sqrt(hf), 1.0)
+            hmul = np.where(hm == 1, math.sqrt(hf), 1.0) * pf
+            amul = np.where(hm == 1, 1 / math.sqrt(hf), 1.0) * pf
             eh = mu * hmul * off[hi] * de[ai]   # expected home runs
             ea = mu * amul * off[ai] * de[hi]
             # offense
@@ -189,6 +230,7 @@ def main(raw, out):
     games = load(raw, by_retro)
     ks = k_scale(games)
     run_elo(games, ks=ks)
+    team_pf = park_factors(games)
     rr, grp = run_ratings(games)
 
     # fitted constants, from games since 1950
@@ -202,7 +244,7 @@ def main(raw, out):
         if not r or g['away'] not in r['off']:
             continue
         hf = 1 if g['neutral'] else math.sqrt(r['hfa'])
-        ex += [r['mu'] * hf * r['off'][g['home']] * r['deff'][g['away']], r['mu'] / hf * r['off'][g['away']] * r['deff'][g['home']]]
+        ex += [r['mu'] * g['pf'] * hf * r['off'][g['home']] * r['deff'][g['away']], r['mu'] * g['pf'] / hf * r['off'][g['away']] * r['deff'][g['home']]]
         ob += [g['hs'], g['as_']]
     ex, ob = np.array(ex), np.array(ob)
     excess = float(np.mean((ob - ex) ** 2 - ex))
@@ -280,7 +322,7 @@ def main(raw, out):
             res = f'Won {SHORT.get(lg, lg)} pennant'
         elif L['DivWin'] == 'Y':
             res = f"Won {SHORT.get(lg, lg)} {dict(E='East', W='West', C='Central').get(L['divID'], '')}".rstrip()
-        r.update(nm=L['name'], lg=lg, mu=round(mu, 3), off=round(o, 4), def_=round(d, 4),
+        r.update(nm=L['name'], lg=lg, mu=round(mu, 3), pf=round(team_pf.get((t, s), 1.0), 3), off=round(o, 4), def_=round(d, 4),
                  res=res, champ=int((t, s) in champ), pen=int(L['LgWin'] == 'Y'), po_=int((t, s) in last_series),
                  lw=int(L['W']), ll=int(L['L']),
                  eloStart=round(r['eloStart'], 1), eloEnd=round(r['eloEnd'], 1), peak=round(r['peak'], 1), low=round(r['low'], 1))
