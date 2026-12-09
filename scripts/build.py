@@ -465,10 +465,17 @@ def spray(raw, lteams, by_retro, w):
     if not files:
         print('no raw/events: hr.json not rebuilt')
         return
-    people = {}
+    people, lid = {}, {}
     for r in csv.DictReader(open(os.path.join(raw, 'lahman', 'People.csv'), encoding='utf-8-sig')):
         if r['retroID']:
             people[r['retroID']] = (r['nameFirst'] + ' ' + r['nameLast']).strip()
+            lid[r['retroID']] = (r['playerID'], r['bats'])
+    # official career home runs and seasons: every league in Lahman's Batting except the NA (1871-75), as elsewhere here
+    off_hr, off_yr = Counter(), defaultdict(set)
+    for r in csv.DictReader(open(os.path.join(raw, 'lahman', 'Batting.csv'), encoding='utf-8-sig')):
+        if r['lgID'] != 'NA':
+            off_hr[r['playerID']] += int(r['HR'] or 0)
+            off_yr[r['playerID']].add(int(r['yearID']))
     zero = lambda: [0] * 8           # 7 zones + home runs with no zone
     hit, alw, park = defaultdict(zero), defaultdict(zero), defaultdict(zero)
     bat = defaultdict(zero)          # (fid, season, batter) -> zones
@@ -510,11 +517,24 @@ def spray(raw, lteams, by_retro, w):
         L = lah.get(k)
         tops = sorted(by_ts[k], key=lambda q: (-sum(q[1][:7]), -sum(q[1])))[:12]
         t[f'{k[0]}|{k[1]}'] = [hit[k], alw[k], int(L['HR']) if L else None, int(L['HRA']) if L else None,
-                               [[people.get(pid, pid), zs] for pid, zs in tops if sum(zs[:7])]]
+                               [[people.get(pid, pid), zs, pid] for pid, zs in tops if sum(zs[:7])]]
     pk = defaultdict(list)
     for (pid, s), zs in sorted(park.items(), key=lambda q: q[0][1]):
         pk[pid].append([s] + zs)
     w('hr.json', dict(zones=ZONES, t=t, p=pk))
+    # career charts: every hitter with 10+ home runs in the play-by-play
+    car = defaultdict(list)
+    for (fid, s, pid), zs in bat.items():
+        car[pid].append([s, fid] + zs)
+    hitters = {}
+    for pid, rows in car.items():
+        if sum(sum(r[2:]) for r in rows) < 10:
+            continue
+        L, bats = lid.get(pid, (None, ''))
+        yrs = off_yr.get(L) or {r[0] for r in rows}
+        hitters[pid] = [people.get(pid, pid), off_hr.get(L), min(yrs), max(yrs), bats, sorted(rows)]
+    w('hitters.json', hitters)
+    print(f'hitters.json: {len(hitters)} hitters')
     tot = sum(sum(v) for v in hit.values())
     print(f'hr.json: {tot} home runs in play-by-play, {sum(sum(v[:7]) for v in hit.values())} with a zone, '
           f'{len(t)} team-seasons, {len(pk)} parks; skipped {dict(skipped)}')
