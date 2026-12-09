@@ -1,0 +1,66 @@
+# Cross-Era MLB Simulator
+
+Pick any two major league team-seasons from 1876 to 2025 (say, the 1927 Yankees vs the 2001 Mariners, or the 1943 Homestead Grays vs the 1943 Yankees) and play them 10,000 times, as one game or a best-of-5 or best-of-7 series. The baseball companion to the [Cross-Era NFL Simulator](https://zachzc3.github.io/nfl-cross-era-sim/) and the [Cross-Era College Football Simulator](https://zachzc3.github.io/cfb-cross-era-sim/), with the same look.
+
+Live: https://zachzc3.github.io/mlb-cross-era-sim/
+
+> **The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at "www.retrosheet.org".**
+
+## Tabs
+
+- **Head to head** (`#sim/NYY-1927/SEA-2001/a/s7`): scoreboard, win odds, average runs, a histogram of the 10,000 run margins (or series results), a tale of the tape and the best team-seasons by Elo. Format (one game, best of 5, best of 7), home field (neutral or either team) and model (Elo, run ratings or a blend) can be switched. Every matchup has its own link.
+- **Elo by team** (`#elo/NYY,BOS,LAD/1876-2025`): up to three franchises game by game, with each one's best (★) and worst (▼) Elo and its titles (◆) in the seasons shown; hover for each game.
+- **Team history** (`#team/HG`): all-time and postseason records, pennants, titles and every season with its record, runs, offense and run-prevention ratings, Elo and finish.
+- **Season** (`#season/NYY/1927`): every game with the pregame Elo win chance and the Elo change, plus that season's major league (or Negro Leagues) teams ranked by Elo.
+- **Postseason & World Series** (`#postseason`): every World Series (and the 1884–90 World's Series, the 1892 Championship Series and the Negro World Series), every pennant, champions ranked by Elo, and each franchise's postseason record.
+- **Upsets** (`#upsets`): the 100 biggest upsets by the winner's pregame Elo chance, by team, span or postseason only, and the share of games won by the Elo underdog each season.
+
+## Leagues covered
+
+Every league MLB counts as major, except the National Association (1871–75): the National League from 1876, the American Association (1882–91), the Union Association (1884), the Players' League (1890), the American League from 1901, the Federal League (1914–15) and the Negro Leagues (1920–48, the seasons in the Lahman database). Negro Leagues clubs are rated in their own Elo pool. Their records count only the games Retrosheet has found so far: close to complete for 1933–48 and thin before (so 1920–32 seasons can't be picked in the simulator, which needs 20 games). The official records, from Seamheads via Lahman, are shown alongside.
+
+## Data
+
+| Source | Used for | License |
+| --- | --- | --- |
+| [Retrosheet](https://www.retrosheet.org) game logs (`gl1871_2025.zip`: regular season and postseason, updated Dec 7, 2025) | Dates, teams, leagues, scores and parks of every major league game, 1876–2025 | Free to use with the notice above ([terms](https://www.retrosheet.org/notice.txt)) |
+| Retrosheet Negro Leagues game file (`negroleagues.zip`, `gameinfo.csv`) | Dates, teams and scores of Negro Leagues games (league and postseason games, not exhibitions), 1920–48 | Same |
+| [Lahman Baseball Database](https://sabr.org/lahman-database/), version 2025 (`Teams.csv`, `SeriesPost.csv`, `TeamsFranchises.csv`) | Franchise ids, team names by season, leagues, pennants, division titles, official records and postseason series | CC BY-SA 3.0 (copyright SABR; Negro Leagues data from Seamheads) |
+
+Elo and run ratings are computed here; no betting data is used. FiveThirtyEight's `mlb-elo` isn't needed. Because the Lahman data is CC BY-SA 3.0, the JSON files in this repository are shared under CC BY-SA 3.0 too. Baseball-Reference and MLB.com are used only to check numbers, never as data. Raw downloads live in `raw/` (git-ignored).
+
+**2026:** Retrosheet hadn't published the 2026 season when this was built (its 2025 files came out on December 7, 2025), and no other licensed open source has 2026 games. When `gl2026.zip` appears, download the new `gl1871_2026.zip`, set `LAST = 2026` in `scripts/build.py`, rebuild, and bump `DATA_V`. Lahman's 2026 version (usually out in January) adds the 2026 names, pennants and series.
+
+```
+mkdir raw
+curl -L -o raw/gl1871_2025.zip https://www.retrosheet.org/gamelogs/gl1871_2025.zip
+curl -L -o raw/negroleagues.zip https://www.retrosheet.org/downloads/negroleagues.zip
+# Lahman CSVs: download Teams.csv, SeriesPost.csv and TeamsFranchises.csv from https://sabr.org/lahman-database/ into raw/lahman/
+# unzip gl1871_2025.zip into raw/gl1871_2025/ and negroleagues.zip into raw/negroleagues/
+python -I scripts/build.py raw .
+```
+
+`scripts/build.py` writes `seasons.json` (every team-season), `teams/<franchise>.json` (every game of one franchise: date, opponent, home/away/neutral, score, postseason round, Elo before and after, pregame win chance), `champions.json`, `series.json` (every postseason series), `upsets.json` (each season's 100 biggest upsets and every postseason game), `teams.json` and `meta.json`. `scripts/franchises.py` holds colours and league names. After changing any `.json` file, bump `DATA_V` near the top of `index.html`.
+
+## How the ratings are built
+
+- **Elo**: every NL team starts at 1500 in 1876, and each new major league starts its first clubs at 1500 (Negro Leagues in their own pool from 1920); a club joining an existing league starts at 1470. K = 4 with a margin-of-victory multiplier, 28 Elo of home field, and a third of the way back to 1500 each offseason. Seasons with fewer than 158 games per team get K × 158 / games (up to 4×), so a 60-game season moves ratings about as much as a full one. K, home field and that scaling were chosen by log loss over every game. Postseason games count. A home team playing fewer than five games at a park in a season (Tokyo, London, Monterrey…) is treated as neutral.
+- **Run ratings**: per league and season (all of MLB together from 1997, when interleague play began), a Poisson fit of runs = league average × home factor × offense × opponent's run prevention, with a 12-game prior at league average. Offense and run prevention are shown as runs per game better than an average team.
+- **Simulation**: each side's expected runs are the average scoring level of the two seasons × its offense × the other side's run prevention, with the home team scoring 1.6% more and the visitor 1.6% fewer (fitted). The Elo model splits the same total so that the Pythagorean formula (Pythagenpat exponent) gives the Elo win chance; Blend takes the geometric mean. Runs are drawn from a negative binomial with dispersion 4.3 (fitted to every game since 1950); ties go to extra innings one inning at a time. Series are played 2–3–2 or 2–2–1.
+
+**Caveat:** every rating measures a team against its own league that season, so comparing eras assumes the average team stayed equally good. Negro Leagues clubs never played the majors in league games, so their ratings and MLB's sit on separate scales.
+
+## Next steps
+
+1. **Managers**: managers by season (Lahman `Managers.csv`), Elo and postseason record by manager, and managerial trees from Wikipedia.
+2. **Ballparks and home-field advantage**: parks by season from the game logs' park ids and Retrosheet's park file, home win share and run factor by park and era, park-adjusted run ratings, a ballpark map.
+3. **Draft**: every pick from Wikipedia's yearly MLB draft articles (1965 on).
+4. **Rivalries**: head-to-head records, streaks and upsets for Yankees–Red Sox, Dodgers–Giants, Cubs–Cardinals and the rest.
+5. **Players**: team-season leaders and star power from Lahman's batting and pitching tables, and starting pitchers from the game logs, so a simulated game could use the probable starters.
+6. **Schedules**: strength of schedule from opponents' Elo; divisional standings by season.
+7. **Team twins**: the most similar team-seasons from other eras.
+8. **What-ifs**: replay any postseason with today's 12-team format, or old seasons with a wild card.
+9. **More Negro Leagues**: the 1949–50 seasons SABR now counts, and more games as Retrosheet finds them; the National Association (1871–75) as an optional league.
+10. **2026**: rebuild when Retrosheet publishes the 2026 season.
+
+Not affiliated with Major League Baseball.
