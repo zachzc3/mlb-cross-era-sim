@@ -497,6 +497,12 @@ def parks(raw, games, seasons, w):
                           edge=round((P['w'] + (P['g'] - P['w'] - P['l']) / 2 - P['e']) / P['g'], 4),
                           pf=round(P['r'] / P['exp_r'], 3) if P['exp_r'] else None,
                           teams=[[t, min(P['yrs'][t]), max(P['yrs'][t]), n] for t, n in P['teams'].most_common()], ys=P['ys']))
+    cpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'park_coords.json')
+    coords = json.load(open(cpath, encoding='utf8')) if os.path.exists(cpath) else {}
+    for p in plist:   # [lat, lon, 1 if from the park's own Wikipedia article else 0 (city)] from scripts/geo.py
+        c = coords.get(p['id'])
+        if c:
+            p['ll'] = [c[0], c[1], c[3]]
     plist.sort(key=lambda p: -p['g'])
     w('parks.json', plist)
     w('hfa.json', {p_: {s: [h['g'], round(h['hw'], 1), round(h['e'], 1), h['hr'], h['ar']] for (pp, s), h in sorted(hfa.items()) if pp == p_}

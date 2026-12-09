@@ -1,0 +1,2690 @@
+{
+"BOS07": [
+42.3464,
+-71.0978,
+"Fenway Park",
+1
+],
+"CHI11": [
+41.9481,
+-87.6556,
+"Wrigley Field",
+1
+],
+"STL07": [
+38.658,
+-90.22,
+"Sportsman's Park",
+1
+],
+"DET04": [
+42.3319,
+-83.0689,
+"Tiger Stadium (Detroit)",
+1
+],
+"NYC16": [
+40.8269,
+-73.9281,
+"Yankee Stadium (1923)",
+1
+],
+"CHI10": [
+41.8317,
+-87.6342,
+"Comiskey Park",
+1
+],
+"PHI11": [
+39.9961,
+-75.165,
+"Shibe Park",
+1
+],
+"LOS03": [
+34.0736,
+-118.24,
+"Dodger Stadium",
+1
+],
+"PIT06": [
+40.4419,
+-79.9542,
+"Forbes Field",
+1
+],
+"ANA01": [
+33.8003,
+-117.8828,
+"Angel Stadium",
+1
+],
+"CIN07": [
+39.1167,
+-84.5353,
+"Crosley Field",
+1
+],
+"NYC14": [
+40.8317,
+-73.9372,
+"Polo Grounds",
+1
+],
+"OAK01": [
+37.7517,
+-122.2006,
+"Oakland Coliseum",
+1
+],
+"CLE07": [
+41.5067,
+-81.6972,
+"Cleveland Stadium",
+1
+],
+"KAN06": [
+39.0514,
+-94.4806,
+"Kauffman Stadium",
+1
+],
+"WAS09": [
+38.9175,
+-77.0203,
+"Griffith Stadium",
+1
+],
+"NYC17": [
+40.7556,
+-73.8481,
+"Shea Stadium",
+1
+],
+"NYC15": [
+40.665,
+-73.9581,
+"Ebbets Field",
+1
+],
+"MIL05": [
+43.03,
+-87.974,
+"Milwaukee County Stadium",
+1
+],
+"PHI09": [
+39.9931,
+-75.1558,
+"Baker Bowl",
+1
+],
+"STL09": [
+38.6239,
+-90.1925,
+"Busch Memorial Stadium",
+1
+],
+"SFO02": [
+37.7136,
+-122.3861,
+"Candlestick Park",
+1
+],
+"BAL11": [
+39.3294,
+-76.6014,
+"Baltimore Memorial Stadium",
+1
+],
+"BOS08": [
+42.3533,
+-71.1192,
+"Braves Field",
+1
+],
+"TOR02": [
+43.6414,
+-79.3892,
+"Rogers Centre",
+1
+],
+"HOU02": [
+29.685,
+-95.4078,
+"Astrodome",
+1
+],
+"SAN01": [
+32.7831,
+-117.1194,
+"San Diego Stadium",
+1
+],
+"CHI12": [
+41.83,
+-87.6339,
+"Rate Field",
+1
+],
+"BAL12": [
+39.2839,
+-76.6217,
+"Oriole Park at Camden Yards",
+1
+],
+"PHI12": [
+39.9067,
+-75.1711,
+"Veterans Stadium",
+1
+],
+"CIN08": [
+39.0967,
+-84.5083,
+"Riverfront Stadium",
+1
+],
+"CLE06": [
+41.5114,
+-81.6442,
+"League Park",
+1
+],
+"CLE08": [
+41.4958,
+-81.6853,
+"Progressive Field",
+1
+],
+"DEN02": [
+39.7561,
+-104.9942,
+"Coors Field",
+1
+],
+"ATL01": [
+33.739,
+-84.389,
+"Atlanta–Fulton County Stadium",
+1
+],
+"PIT07": [
+40.4467,
+-80.0128,
+"Three Rivers Stadium",
+1
+],
+"MIN03": [
+44.9739,
+-93.2581,
+"Hubert H. Humphrey Metrodome",
+1
+],
+"PHO01": [
+33.4453,
+-112.0669,
+"Chase Field",
+1
+],
+"MON02": [
+45.558,
+-73.552,
+"Olympic Stadium (Montreal)",
+1
+],
+"STP01": [
+27.7683,
+-82.6533,
+"Tropicana Field",
+1
+],
+"SEA03": [
+47.591,
+-122.333,
+"T-Mobile Park",
+1
+],
+"ARL02": [
+32.7514,
+-97.0828,
+"Choctaw Stadium",
+1
+],
+"SFO03": [
+37.7786,
+-122.3892,
+"Oracle Park",
+1
+],
+"DET05": [
+42.3392,
+-83.0486,
+"Comerica Park",
+1
+],
+"HOU03": [
+29.7569,
+-95.3556,
+"Daikin Park",
+1
+],
+"STL05": [
+38.6628,
+-90.2222,
+"Robison Field",
+1
+],
+"MIL06": [
+43.0283,
+-87.9711,
+"American Family Field",
+1
+],
+"PIT08": [
+40.4469,
+-80.0058,
+"PNC Park",
+1
+],
+"CIN09": [
+39.0975,
+-84.5067,
+"Great American Ball Park",
+1
+],
+"SEA02": [
+47.5953,
+-122.3314,
+"Kingdome",
+1
+],
+"ARL01": [
+32.7564,
+-97.0847,
+"Arlington Stadium",
+1
+],
+"CHI08": [
+41.8747,
+-87.6606,
+"West Side Park",
+1
+],
+"PHI13": [
+39.9058,
+-75.1664,
+"Citizens Bank Park",
+1
+],
+"SAN02": [
+32.7073,
+-117.1566,
+"Petco Park",
+1
+],
+"MIN02": [
+44.8544,
+-93.2419,
+"Metropolitan Stadium",
+1
+],
+"ATL02": [
+33.7353,
+-84.3894,
+"Turner Field",
+1
+],
+"PIT05": [
+40.4469,
+-80.0108,
+"Exposition Park (Pittsburgh)",
+1
+],
+"KAN05": [
+39.087,
+-94.558,
+"Municipal Stadium (Kansas City, Missouri)",
+1
+],
+"STL10": [
+38.6225,
+-90.1931,
+"Busch Stadium",
+1
+],
+"NYC10": [
+40.8317,
+-73.9372,
+"Polo Grounds",
+1
+],
+"MIA01": [
+25.9581,
+-80.2389,
+"Hard Rock Stadium",
+1
+],
+"BOS05": [
+42.3375,
+-71.0869,
+"South End Grounds",
+1
+],
+"WAS11": [
+38.8728,
+-77.0075,
+"Nationals Park",
+1
+],
+"NYC21": [
+40.8292,
+-73.9264,
+"Yankee Stadium",
+1
+],
+"NYC20": [
+40.7569,
+-73.8458,
+"Citi Field",
+1
+],
+"MIN04": [
+44.9817,
+-93.2783,
+"Target Field",
+1
+],
+"CLE05": [
+41.5114,
+-81.6442,
+"League Park",
+1
+],
+"NYC12": [
+40.673,
+-73.985,
+"Washington Park (Brooklyn)",
+1
+],
+"MIA02": [
+25.7781,
+-80.2197,
+"LoanDepot Park",
+1
+],
+"WAS10": [
+38.89,
+-76.9719,
+"Robert F. Kennedy Memorial Stadium",
+1
+],
+"TOR01": [
+43.6319,
+-79.4178,
+"Exhibition Stadium",
+1
+],
+"CHI09": [
+41.8244,
+-87.6328,
+"South Side Park",
+1
+],
+"BOS06": [
+42.3389,
+-71.0889,
+"Huntington Avenue Grounds",
+1
+],
+"DET02": [
+42.3322,
+-83.0681,
+"Bennett Park (Detroit)",
+1
+],
+"CIN06": [
+39.1169,
+-84.5367,
+"Palace of the Fans",
+1
+],
+"NYC13": [
+40.8406,
+-73.9422,
+"Hilltop Park",
+1
+],
+"STL03": [
+38.658,
+-90.22,
+"Sportsman's Park",
+1
+],
+"CIN04": [
+39.1169,
+-84.5367,
+"League Park (Cincinnati)",
+1
+],
+"ATL03": [
+33.89,
+-84.468,
+"Truist Park",
+1
+],
+"LOU02": [
+38.2405,
+-85.765,
+"Eclipse Park",
+1
+],
+"MON01": [
+45.535,
+-73.6283,
+"Jarry Park",
+1
+],
+"WAS06": [
+38.9175,
+-77.0203,
+"Boundary Field",
+1
+],
+"BAL07": [
+39.3181,
+-76.6128,
+"Union Park (Baltimore)",
+1
+],
+"PHI10": [
+39.9811,
+-75.1828,
+"Columbia Park",
+1
+],
+"CIN05": [
+39.1169,
+-84.5367,
+"League Park (Cincinnati)",
+1
+],
+"NYC11": [
+40.65,
+-73.95,
+"Brooklyn",
+0
+],
+"BOS01": [
+42.3375,
+-71.0869,
+"South End Grounds",
+1
+],
+"WAS08": [
+38.9175,
+-77.0203,
+"Boundary Field",
+1
+],
+"PHI06": [
+39.9931,
+-75.1558,
+"Baker Bowl",
+1
+],
+"STL06": [
+38.658,
+-90.22,
+"Sportsman's Park",
+1
+],
+"PHI01": [
+39.9781,
+-75.1764,
+"Jefferson Street Grounds",
+1
+],
+"NYC03": [
+40.8317,
+-73.9372,
+"Polo Grounds",
+1
+],
+"DET01": [
+42.3514,
+-83.055,
+"Recreation Park (Detroit)",
+1
+],
+"LOU03": [
+38.2405,
+-85.765,
+"Eclipse Park",
+1
+],
+"ARL03": [
+32.7475,
+-97.0842,
+"Globe Life Field",
+1
+],
+"PIT04": [
+40.4547,
+-80.0186,
+"Recreation Park (Pittsburgh)",
+1
+],
+"CHI06": [
+41.8747,
+-87.6606,
+"West Side Park",
+1
+],
+"BOS03": [
+42.3375,
+-71.0869,
+"South End Grounds",
+1
+],
+"PHI17": [
+39.9775,
+-75.2138,
+"44th and Parkside Ballpark",
+1
+],
+"PRO02": [
+41.8236,
+-71.4222,
+"Providence, Rhode Island",
+0
+],
+"BAL03": [
+39.2894,
+-76.6153,
+"Baltimore",
+0
+],
+"CHI03": [
+41.8839,
+-87.6239,
+"Union Base-Ball Grounds",
+1
+],
+"LOS01": [
+34.0142,
+-118.2878,
+"Los Angeles Memorial Coliseum",
+1
+],
+"BAL14": [
+39.3096,
+-76.572,
+"Bugle Field",
+1
+],
+"NYC05": [
+40.674,
+-73.9857,
+"Washington Park (baseball)",
+1
+],
+"NWK04": [
+40.7199,
+-74.1466,
+"Ruppert Stadium (New Jersey)",
+1
+],
+"CLE02": [
+41.5114,
+-81.6442,
+"League Park",
+1
+],
+"WAS05": [
+38.8973,
+-77.0075,
+"Swampoodle Grounds",
+1
+],
+"CLE03": [
+41.5114,
+-81.6442,
+"League Park",
+1
+],
+"HOU01": [
+29.6883,
+-95.4086,
+"Colt Stadium",
+1
+],
+"PHI04": [
+39.9809,
+-75.1742,
+"Recreation Park (Philadelphia)",
+1
+],
+"BUF01": [
+42.8864,
+-78.8781,
+"Buffalo, New York",
+0
+],
+"WAS07": [
+38.9017,
+-76.9867,
+"American League Park",
+1
+],
+"BAL10": [
+39.2894,
+-76.6153,
+"Baltimore",
+0
+],
+"MEM02": [
+35.1244,
+-90.0467,
+"Martin Stadium (Memphis)",
+1
+],
+"COL02": [
+39.9453,
+-82.9894,
+"Recreation Park (Columbus)",
+1
+],
+"CIN03": [
+39.1203,
+-84.5382,
+"Bank Street Grounds",
+1
+],
+"CHI07": [
+41.8244,
+-87.6328,
+"South Side Park",
+1
+],
+"BIR01": [
+33.5022,
+-86.8558,
+"Rickwood Field",
+1
+],
+"STL04": [
+38.6464,
+-90.2122,
+"Union Grounds (St. Louis)",
+1
+],
+"BOS04": [
+42.3514,
+-71.0469,
+"Congress Street Grounds",
+1
+],
+"STL08": [
+38.6336,
+-90.2328,
+"Handlan's Park",
+1
+],
+"BUF04": [
+42.9169,
+-78.8486,
+"International Fair Association Grounds",
+1
+],
+"NYC19": [
+40.673,
+-73.985,
+"Washington Park (Brooklyn)",
+1
+],
+"SFO01": [
+37.7667,
+-122.4092,
+"Seals Stadium",
+1
+],
+"KAN04": [
+39.0407,
+-94.5694,
+"Gordon and Koppel Field",
+1
+],
+"PIT09": [
+40.4514,
+-79.9727,
+"Greenlee Field",
+1
+],
+"SAI01": [
+40.6442,
+-74.0753,
+"St. George Cricket Grounds",
+1
+],
+"DEN01": [
+39.7461,
+-105.0217,
+"Mile High Stadium",
+1
+],
+"PHI07": [
+39.9886,
+-75.1544,
+"Forepaugh Park",
+1
+],
+"IND05": [
+39.7889,
+-86.1622,
+"Tinker Park",
+1
+],
+"CIN02": [
+39.1431,
+-84.5464,
+"Avenue Grounds",
+1
+],
+"BAL09": [
+39.2894,
+-76.6153,
+"Baltimore",
+0
+],
+"WOR01": [
+42.2689,
+-71.8131,
+"Worcester Agricultural Fairgrounds",
+1
+],
+"IND10": [
+39.765,
+-86.1683,
+"Victory Field",
+1
+],
+"NYC08": [
+40.674,
+-73.9857,
+"Washington Park (baseball)",
+1
+],
+"KAN02": [
+39.089,
+-94.553,
+"Association Park",
+1
+],
+"NYC09": [
+40.8317,
+-73.9372,
+"Polo Grounds",
+1
+],
+"BUF02": [
+42.9147,
+-78.8611,
+"Olympic Park (Buffalo)",
+1
+],
+"BAL06": [
+39.2894,
+-76.6153,
+"Baltimore",
+0
+],
+"COL01": [
+39.9453,
+-82.9894,
+"Recreation Park (Columbus)",
+1
+],
+"LOS02": [
+34.0075,
+-118.2661,
+"Wrigley Field (Los Angeles)",
+1
+],
+"SEA01": [
+47.58,
+-122.298,
+"Sick's Stadium",
+1
+],
+"TRO01": [
+42.76,
+-73.6808,
+"Haymakers' Grounds",
+1
+],
+"SAC01": [
+38.5804,
+-121.5138,
+"Sutter Health Park",
+1
+],
+"TAM02": [
+27.9803,
+-82.5067,
+"George M. Steinbrenner Field",
+1
+],
+"IND07": [
+39.761,
+-86.1677,
+"Federal League Park",
+1
+],
+"HAR01": [
+40.743,
+-74.1529,
+"Harrison, New Jersey",
+0
+],
+"DAY03": [
+39.7594,
+-84.1917,
+"Dayton, Ohio",
+0
+],
+"NYC18": [
+40.6948,
+-73.9058,
+"Ridgewood Park (baseball ground)",
+1
+],
+"KAN03": [
+39.0956,
+-94.5497,
+"Exposition Park (Kansas City)",
+1
+],
+"MIL04": [
+43.0589,
+-87.9339,
+"Lloyd Street Grounds",
+1
+],
+"PIT02": [
+40.4469,
+-80.0108,
+"Exposition Park (Pittsburgh)",
+1
+],
+"TOL03": [
+41.6689,
+-83.5439,
+"Speranza Park",
+1
+],
+"WAS03": [
+38.8928,
+-77.0069,
+"Capitol Grounds",
+1
+],
+"BUF03": [
+42.9147,
+-78.8611,
+"Olympic Park (Buffalo)",
+1
+],
+"IND04": [
+39.7889,
+-86.1622,
+"Tinker Park",
+1
+],
+"STL02": [
+38.658,
+-90.22,
+"Sportsman's Park",
+1
+],
+"LOU01": [
+38.2278,
+-85.7633,
+"Louisville Baseball Park",
+1
+],
+"NYC01": [
+40.7039,
+-73.9528,
+"Union Grounds",
+1
+],
+"CLE04": [
+41.4831,
+-81.6492,
+"Brotherhood Park",
+1
+],
+"COL05": [
+39.9464,
+-83.0282,
+"Cooper Stadium",
+1
+],
+"CHI02": [
+41.8531,
+-87.6283,
+"23rd Street Grounds",
+1
+],
+"BOS02": [
+42.3603,
+-71.0578,
+"Boston",
+0
+],
+"ROC01": [
+43.155,
+-77.5767,
+"Culver Field",
+1
+],
+"NYC25": [
+40.8624,
+-73.9211,
+"Dyckman Oval",
+1
+],
+"MEM03": [
+35.1408,
+-90.0301,
+"Russwood Park",
+1
+],
+"TOL01": [
+41.6536,
+-83.5456,
+"League Park (Toledo)",
+1
+],
+"SYR02": [
+43.0396,
+-76.1503,
+"Star Park",
+1
+],
+"TOL05": [
+41.6656,
+-83.5708,
+"Swayne Field",
+1
+],
+"MIL03": [
+43.074,
+-87.9205,
+"Borchert Field",
+1
+],
+"BAL04": [
+39.2949,
+-76.6035,
+"Belair Lot",
+1
+],
+"LRK02": [
+34.7453,
+-92.3275,
+"Ray Winder Field",
+1
+],
+"BUF05": [
+42.8813,
+-78.8743,
+"Sahlen Field",
+1
+],
+"IND02": [
+39.7889,
+-86.1622,
+"Tinker Park",
+1
+],
+"PEN01": [
+39.1181,
+-84.4467,
+"East End Park (Cincinnati)",
+1
+],
+"PHI16": [
+39.9528,
+-75.1636,
+"Philadelphia",
+0
+],
+"HRB01": [
+40.2697,
+-76.8756,
+"Harrisburg, Pennsylvania",
+0
+],
+"WIL04": [
+39.752,
+-75.5251,
+"Wilmington Park",
+1
+],
+"SJU01": [
+18.4167,
+-66.0731,
+"Hiram Bithorn Stadium",
+1
+],
+"TRO02": [
+42.7317,
+-73.6925,
+"Troy, New York",
+0
+],
+"NSH02": [
+36.1728,
+-86.7856,
+"Sulphur Dell",
+1
+],
+"PHI03": [
+39.9925,
+-75.1503,
+"Oakdale Park",
+1
+],
+"COL04": [
+39.9729,
+-82.991,
+"Neil Park (Columbus, Ohio)",
+1
+],
+"DET06": [
+42.3897,
+-83.0508,
+"Hamtramck Stadium",
+1
+],
+"WAT01": [
+42.7322,
+-73.7114,
+"Troy Ball Club Grounds",
+1
+],
+"BUF06": [
+42.9151,
+-78.862,
+"Offermann Stadium",
+1
+],
+"ATL04": [
+33.775,
+-84.3652,
+"Ponce de Leon Park",
+1
+],
+"KAN01": [
+39.085,
+-94.5939,
+"Athletic Park (Kansas City)",
+1
+],
+"CHI05": [
+41.8244,
+-87.6328,
+"South Side Park",
+1
+],
+"PHI05": [
+39.9286,
+-75.1694,
+"Keystone Park",
+1
+],
+"NOL01": [
+29.9679,
+-90.1061,
+"Pelican Stadium",
+1
+],
+"SYR01": [
+43.0396,
+-76.1503,
+"Star Park",
+1
+],
+"PAT01": [
+40.9183,
+-74.1811,
+"Hinchliffe Stadium",
+1
+],
+"BAL02": [
+39.3072,
+-76.6408,
+"Newington Park",
+1
+],
+"NYC06": [
+40.7128,
+-74.0061,
+"New York City",
+0
+],
+"TRE01": [
+40.2203,
+-74.7658,
+"Trenton, New Jersey",
+0
+],
+"HRT01": [
+41.7575,
+-72.6693,
+"Hartford Ball Club Grounds",
+1
+],
+"NYC23": [
+40.6936,
+-73.8675,
+"Dexter Park (Queens)",
+1
+],
+"WAS04": [
+38.9148,
+-77.0244,
+"Athletic Park (Washington)",
+1
+],
+"MTG01": [
+32.3795,
+-86.293,
+"Cramton Bowl",
+1
+],
+"GLO01": [
+39.8913,
+-75.1265,
+"Gloucester Point Grounds",
+1
+],
+"MIL01": [
+43.0367,
+-87.925,
+"Eclipse Park (Milwaukee)",
+1
+],
+"BEL01": [
+38.5072,
+-89.9897,
+"Belleville, Illinois",
+0
+],
+"AKR01": [
+41.075,
+-81.4994,
+"League Park (Akron)",
+1
+],
+"HOU04": [
+29.7347,
+-95.3419,
+"Buffalo Stadium",
+1
+],
+"DET03": [
+42.3158,
+-83.1164,
+"Burns Park (Detroit)",
+1
+],
+"BLO02": [
+40.8091,
+-74.1872,
+"Bloomfield, New Jersey",
+0
+],
+"IND01": [
+39.7622,
+-86.1539,
+"South Street Park",
+1
+],
+"PIT03": [
+40.4469,
+-80.0108,
+"Exposition Park (Pittsburgh)",
+1
+],
+"RIC02": [
+37.5408,
+-77.4367,
+"Richmond, Virginia",
+0
+],
+"PHI14": [
+39.9931,
+-75.1558,
+"Baker Bowl",
+1
+],
+"LOU05": [
+38.2128,
+-85.7583,
+"Parkway Field",
+1
+],
+"NOR02": [
+36.8469,
+-76.2853,
+"Norfolk, Virginia",
+0
+],
+"DUN01": [
+28.0036,
+-82.7864,
+"TD Ballpark",
+1
+],
+"OKC02": [
+35.4686,
+-97.5214,
+"Oklahoma City",
+0
+],
+"ALT01": [
+40.4933,
+-78.41,
+"Columbia Park (Altoona)",
+1
+],
+"ALT02": [
+40.51,
+-78.4,
+"Altoona, Pennsylvania",
+0
+],
+"IRV01": [
+40.7239,
+-74.2325,
+"Irvington, New Jersey",
+0
+],
+"OKC01": [
+35.4686,
+-97.5214,
+"Oklahoma City",
+0
+],
+"JKV01": [
+30.3464,
+-81.675,
+"J. P. Small Memorial Stadium",
+1
+],
+"MUS01": [
+35.7433,
+-95.3567,
+"Muskogee, Oklahoma",
+0
+],
+"WIC01": [
+37.6889,
+-97.3361,
+"Wichita, Kansas",
+0
+],
+"JER02": [
+40.7064,
+-74.105,
+"Roosevelt Stadium",
+1
+],
+"MIL02": [
+43.0647,
+-87.9261,
+"Wright Street Grounds",
+1
+],
+"NYC07": [
+40.7136,
+-73.8281,
+"Queens",
+0
+],
+"STL14": [
+38.6272,
+-90.1978,
+"St. Louis",
+0
+],
+"CHE01": [
+39.8472,
+-75.3728,
+"Chester, Pennsylvania",
+0
+],
+"GRE01": [
+33.3847,
+-91.0483,
+"Greenville, Mississippi",
+0
+],
+"NYC04": [
+40.8317,
+-73.9372,
+"Polo Grounds",
+1
+],
+"LOU04": [
+38.2405,
+-85.765,
+"Eclipse Park",
+1
+],
+"CAN03": [
+40.7986,
+-81.375,
+"Canton, Ohio",
+0
+],
+"DAV01": [
+41.5568,
+-90.6039,
+"Davenport, Iowa",
+0
+],
+"SBD01": [
+41.6764,
+-86.2694,
+"South Bend, Indiana",
+0
+],
+"SYR04": [
+43.0767,
+-76.163,
+"MacArthur Stadium",
+1
+],
+"WIN01": [
+49.8835,
+-97.15,
+"Osborne Stadium",
+1
+],
+"SPR03": [
+39.8171,
+-89.6364,
+"Robin Roberts Stadium",
+1
+],
+"DAL01": [
+32.7599,
+-96.8112,
+"Burnett Field",
+1
+],
+"IND03": [
+39.7975,
+-86.1434,
+"Bruce Grounds",
+1
+],
+"YOR01": [
+39.9628,
+-76.7281,
+"York, Pennsylvania",
+0
+],
+"SPR04": [
+39.92,
+-83.7708,
+"Springfield, Ohio",
+0
+],
+"TUL01": [
+36.1397,
+-95.9269,
+"Oiler Park",
+1
+],
+"NSH01": [
+36.1453,
+-86.7644,
+"Tom Wilson Park",
+1
+],
+"YOU01": [
+41.0991,
+-80.6459,
+"Youngstown, Ohio",
+0
+],
+"STJ01": [
+39.7581,
+-94.8367,
+"St. Joseph, Missouri",
+0
+],
+"DCT02": [
+39.8414,
+-88.9559,
+"Decatur, Illinois",
+0
+],
+"STL13": [
+38.6272,
+-90.1978,
+"St. Louis",
+0
+],
+"FTW01": [
+32.7564,
+-97.3325,
+"Fort Worth, Texas",
+0
+],
+"ERI01": [
+42.1294,
+-80.085,
+"Erie, Pennsylvania",
+0
+],
+"YOR03": [
+39.9531,
+-76.76,
+"West York, Pennsylvania",
+0
+],
+"ALB02": [
+42.6525,
+-73.7572,
+"Albany, New York",
+0
+],
+"ALB01": [
+42.6525,
+-73.7572,
+"Albany, New York",
+0
+],
+"WIL01": [
+39.7458,
+-75.5467,
+"Wilmington, Delaware",
+0
+],
+"WNY01": [
+40.786,
+-74.0095,
+"West New York, New Jersey",
+0
+],
+"BEL02": [
+40.18,
+-74.024,
+"Belmar, New Jersey",
+0
+],
+"MOU01": [
+37.1147,
+-89.1992,
+"Mounds, Illinois",
+0
+],
+"ROC04": [
+43.1656,
+-77.6161,
+"Rochester, New York",
+0
+],
+"IND06": [
+39.7686,
+-86.1581,
+"Indianapolis",
+0
+],
+"IRO01": [
+43.2111,
+-77.5819,
+"Irondequoit, New York",
+0
+],
+"PHI08": [
+39.9528,
+-75.1636,
+"Philadelphia",
+0
+],
+"CHT01": [
+35.0458,
+-85.3094,
+"Chattanooga, Tennessee",
+0
+],
+"CHE03": [
+39.8472,
+-75.3728,
+"Chester, Pennsylvania",
+0
+],
+"SPR05": [
+37.2153,
+-93.2983,
+"Springfield, Missouri",
+0
+],
+"JAC01": [
+32.2989,
+-90.1847,
+"Jackson, Mississippi",
+0
+],
+"PBL01": [
+34.2283,
+-92,
+"Pine Bluff, Arkansas",
+0
+],
+"NPN01": [
+37.0708,
+-76.4844,
+"Newport News, Virginia",
+0
+],
+"TER01": [
+39.4797,
+-87.375,
+"Terre Haute, Indiana",
+0
+],
+"HAM02": [
+43.2428,
+-79.9894,
+"Hamilton, Ontario",
+0
+],
+"LAS01": [
+36.1692,
+-115.1406,
+"Las Vegas",
+0
+],
+"THR01": [
+43.1506,
+-76.1942,
+"Clay, New York",
+0
+],
+"BAL13": [
+39.2894,
+-76.6153,
+"Baltimore",
+0
+],
+"BEA02": [
+40.7589,
+-80.3197,
+"Beaver Falls, Pennsylvania",
+0
+],
+"MCK01": [
+40.3439,
+-79.8489,
+"McKeesport, Pennsylvania",
+0
+],
+"LIC01": [
+40.8,
+-73.3,
+"Long Island",
+0
+],
+"CHE02": [
+39.8472,
+-75.3728,
+"Chester, Pennsylvania",
+0
+],
+"MAN01": [
+39.1886,
+-96.6047,
+"Manhattan, Kansas",
+0
+],
+"CLA01": [
+34.2,
+-90.5667,
+"Clarksdale, Mississippi",
+0
+],
+"ACY02": [
+39.3625,
+-74.425,
+"Atlantic City, New Jersey",
+0
+],
+"WAC01": [
+31.5492,
+-97.1472,
+"Waco, Texas",
+0
+],
+"POR01": [
+36.8344,
+-76.3417,
+"Portsmouth, Virginia",
+0
+],
+"HUN01": [
+34.6933,
+-86.5608,
+"Huntsville, Alabama",
+0
+],
+"DET07": [
+42.3317,
+-83.0458,
+"Detroit",
+0
+],
+"NYC24": [
+40.7128,
+-74.0061,
+"New York City",
+0
+],
+"BUT01": [
+40.8611,
+-79.8953,
+"Butler, Pennsylvania",
+0
+],
+"CHA02": [
+39.9375,
+-77.6613,
+"Chambersburg, Pennsylvania",
+0
+],
+"MSN01": [
+40.1542,
+-79.8828,
+"Monessen, Pennsylvania",
+0
+],
+"NYC29": [
+40.7128,
+-74.0061,
+"New York City",
+0
+],
+"REG01": [
+50.4547,
+-104.6067,
+"Regina, Saskatchewan",
+0
+],
+"KNO01": [
+35.9617,
+-83.9232,
+"Knoxville, Tennessee",
+0
+],
+"CBI01": [
+41.2367,
+-95.8519,
+"Council Bluffs, Iowa",
+0
+],
+"PIT01": [
+40.4397,
+-79.9764,
+"Pittsburgh",
+0
+],
+"GEA01": [
+41.3484,
+-81.3692,
+"Geauga Lake",
+1
+],
+"RIC03": [
+37.5408,
+-77.4367,
+"Richmond, Virginia",
+0
+],
+"CHE04": [
+39.8472,
+-75.3728,
+"Chester, Pennsylvania",
+0
+],
+"GAR01": [
+41.5906,
+-87.3469,
+"Gary, Indiana",
+0
+],
+"CAM03": [
+38.5664,
+-76.0769,
+"Cambridge, Maryland",
+0
+],
+"FRE01": [
+40.6539,
+-73.5869,
+"Freeport, New York",
+0
+],
+"OLE01": [
+42.0825,
+-78.4308,
+"Olean, New York",
+0
+],
+"WIL08": [
+39.7458,
+-75.5467,
+"Wilmington, Delaware",
+0
+],
+"CHA01": [
+38.3498,
+-81.6326,
+"Charleston, West Virginia",
+0
+],
+"JNC01": [
+39.0275,
+-96.8403,
+"Junction City, Kansas",
+0
+],
+"WNY02": [
+40.786,
+-74.0095,
+"West New York, New Jersey",
+0
+],
+"CUM01": [
+39.6528,
+-78.7625,
+"Cumberland, Maryland",
+0
+],
+"JAC02": [
+35.6144,
+-88.8139,
+"Jackson, Tennessee",
+0
+],
+"MAC01": [
+32.8347,
+-83.6517,
+"Macon, Georgia",
+0
+],
+"ANN01": [
+33.6625,
+-85.8286,
+"Anniston, Alabama",
+0
+],
+"GAD01": [
+34.0066,
+-86.0161,
+"Gadsden, Alabama",
+0
+],
+"RIC04": [
+37.5408,
+-77.4367,
+"Richmond, Virginia",
+0
+],
+"KEW01": [
+41.2333,
+-89.9333,
+"Kewanee, Illinois",
+0
+],
+"MIN05": [
+44.9819,
+-93.2692,
+"Minneapolis",
+0
+],
+"RAC01": [
+42.7261,
+-87.8058,
+"Racine, Wisconsin",
+0
+],
+"FLI01": [
+43.0189,
+-83.6933,
+"Flint, Michigan",
+0
+],
+"YOR02": [
+39.9628,
+-76.7281,
+"York, Pennsylvania",
+0
+],
+"DET08": [
+42.3317,
+-83.0458,
+"Detroit",
+0
+],
+"NWC01": [
+40.9972,
+-80.3444,
+"New Castle, Pennsylvania",
+0
+],
+"ELM01": [
+42.0939,
+-76.8097,
+"Elmira, New York",
+0
+],
+"GLO02": [
+39.8917,
+-75.1167,
+"Gloucester City, New Jersey",
+0
+],
+"JER01": [
+40.71,
+-74.06,
+"Jersey City, New Jersey",
+0
+],
+"MAS01": [
+40.728,
+-73.907,
+"Maspeth, Queens",
+0
+],
+"CLL01": [
+41.558,
+-81.569,
+"Collinwood",
+0
+],
+"ROC02": [
+43.1656,
+-77.6161,
+"Rochester, New York",
+0
+],
+"CHI16": [
+41.8819,
+-87.6278,
+"Chicago",
+0
+],
+"NBR01": [
+40.4867,
+-74.4444,
+"New Brunswick, New Jersey",
+0
+],
+"MID04": [
+41.45,
+-74.4167,
+"Middletown, New York",
+0
+],
+"PGK01": [
+41.7058,
+-73.9283,
+"Poughkeepsie, New York",
+0
+],
+"CMB01": [
+38.9475,
+-92.3267,
+"Columbia, Missouri",
+0
+],
+"BIS01": [
+46.8146,
+-100.7686,
+"Bismarck, North Dakota",
+0
+],
+"FAR01": [
+46.8647,
+-96.8291,
+"Fargo, North Dakota",
+0
+],
+"GRE04": [
+40.2978,
+-79.5422,
+"Greensburg, Pennsylvania",
+0
+],
+"LAN01": [
+40.0397,
+-76.3044,
+"Lancaster, Pennsylvania",
+0
+],
+"LEE01": [
+33.5456,
+-86.5575,
+"Leeds, Alabama",
+0
+],
+"MID02": [
+39.5033,
+-84.3658,
+"Middletown, Ohio",
+0
+],
+"RED01": [
+40.3487,
+-74.0665,
+"Red Bank, New Jersey",
+0
+],
+"NOR05": [
+36.8469,
+-76.2853,
+"Norfolk, Virginia",
+0
+],
+"WAR03": [
+41.8442,
+-79.1425,
+"Warren, Pennsylvania",
+0
+],
+"BAT01": [
+30.4475,
+-91.1786,
+"Baton Rouge, Louisiana",
+0
+],
+"EAU01": [
+44.8167,
+-91.5,
+"Eau Claire, Wisconsin",
+0
+],
+"NYC28": [
+40.65,
+-73.95,
+"Brooklyn",
+0
+],
+"DAN01": [
+40.1244,
+-87.63,
+"Danville, Illinois",
+0
+],
+"HAM01": [
+41.6278,
+-87.4931,
+"Hammond, Indiana",
+0
+],
+"WFL01": [
+33.9122,
+-98.4947,
+"Wichita Falls, Texas",
+0
+],
+"LIM01": [
+40.74,
+-84.105,
+"Lima, Ohio",
+0
+],
+"NIA01": [
+43.1,
+-79.0167,
+"Niagara Falls, New York",
+0
+],
+"RCI01": [
+39.8317,
+-84.8739,
+"Richmond, Indiana",
+0
+],
+"MEA01": [
+41.65,
+-80.15,
+"Meadville, Pennsylvania",
+0
+],
+"SAT02": [
+29.425,
+-98.4939,
+"San Antonio",
+0
+],
+"GRA02": [
+42.9633,
+-85.6678,
+"Grand Rapids, Michigan",
+0
+],
+"MUN02": [
+40.1967,
+-85.375,
+"Muncie, Indiana",
+0
+],
+"STA01": [
+41.0528,
+-73.5389,
+"Stamford, Connecticut",
+0
+],
+"CEN01": [
+38.5222,
+-89.1328,
+"Centralia, Illinois",
+0
+],
+"GRE02": [
+33.5186,
+-90.2006,
+"Greenwood, Mississippi",
+0
+],
+"MNH01": [
+40.3912,
+-79.9012,
+"Munhall, Pennsylvania",
+0
+],
+"NEW01": [
+41.3083,
+-72.925,
+"New Haven, Connecticut",
+0
+],
+"BAL05": [
+39.2894,
+-76.6153,
+"Baltimore",
+0
+],
+"TOL02": [
+41.6528,
+-83.5378,
+"Toledo, Ohio",
+0
+],
+"CLE09": [
+41.4992,
+-81.6947,
+"Cleveland",
+0
+],
+"WEE01": [
+40.7714,
+-74.0194,
+"Weehawken, New Jersey",
+0
+],
+"WOR02": [
+42.2714,
+-71.7989,
+"Worcester, Massachusetts",
+0
+],
+"NEW03": [
+41.54,
+-81.66,
+"Defunct townships of Cuyahoga County, Ohio",
+0
+],
+"CAN02": [
+40.7986,
+-81.375,
+"Canton, Ohio",
+0
+],
+"SYR03": [
+43.0469,
+-76.1444,
+"Syracuse, New York",
+0
+],
+"WHE01": [
+40.0703,
+-80.6986,
+"Wheeling, West Virginia",
+0
+],
+"MIN01": [
+44.9819,
+-93.2692,
+"Minneapolis",
+0
+],
+"ROC03": [
+43.1656,
+-77.6161,
+"Rochester, New York",
+0
+],
+"IND11": [
+39.7686,
+-86.1581,
+"Indianapolis",
+0
+],
+"STL11": [
+38.6272,
+-90.1978,
+"St. Louis",
+0
+],
+"STL12": [
+38.6272,
+-90.1978,
+"St. Louis",
+0
+],
+"CLE11": [
+41.4992,
+-81.6947,
+"Cleveland",
+0
+],
+"CHI15": [
+41.8819,
+-87.6278,
+"Chicago",
+0
+],
+"DAR01": [
+39.9183,
+-75.2583,
+"Darby, Pennsylvania",
+0
+],
+"BAY01": [
+40.6625,
+-74.1102,
+"Bayonne, New Jersey",
+0
+],
+"FOR06": [
+41.0806,
+-85.1392,
+"Fort Wayne, Indiana",
+0
+],
+"CAR01": [
+40.2025,
+-77.195,
+"Carlisle, Pennsylvania",
+0
+],
+"CRL01": [
+40.1381,
+-79.9014,
+"Charleroi, Pennsylvania",
+0
+],
+"DET09": [
+42.3317,
+-83.0458,
+"Detroit",
+0
+],
+"NYC30": [
+40.65,
+-73.95,
+"Brooklyn",
+0
+],
+"PAS01": [
+40.8576,
+-74.1291,
+"Passaic, New Jersey",
+0
+],
+"BGK01": [
+36.9817,
+-86.4444,
+"Bowling Green, Kentucky",
+0
+],
+"JOH01": [
+40.3261,
+-78.9194,
+"Johnstown, Pennsylvania",
+0
+],
+"NBG01": [
+41.5,
+-74.01,
+"Newburgh, New York",
+0
+],
+"BEC01": [
+37.7742,
+-81.1811,
+"Beckley, West Virginia",
+0
+],
+"CHN01": [
+37.6694,
+-95.4619,
+"Chanute, Kansas",
+0
+],
+"FMT01": [
+39.4814,
+-80.1433,
+"Fairmont, West Virginia",
+0
+],
+"MYV01": [
+39.8431,
+-96.6386,
+"Marysville, Kansas",
+0
+],
+"NOL02": [
+29.9761,
+-90.0783,
+"New Orleans",
+0
+],
+"PEO01": [
+40.6928,
+-89.5906,
+"Peoria, Illinois",
+0
+],
+"UNI02": [
+40.4764,
+-93.0044,
+"Unionville, Missouri",
+0
+],
+"ATL06": [
+33.7489,
+-84.39,
+"Atlanta",
+0
+],
+"GAL01": [
+29.3014,
+-94.795,
+"Galveston, Texas",
+0
+],
+"GRA04": [
+48.4139,
+-97.4062,
+"Grafton, North Dakota",
+0
+],
+"KCK01": [
+39.1067,
+-94.6764,
+"Kansas City, Kansas",
+0
+],
+"LIN01": [
+40.8103,
+-96.6747,
+"Lincoln, Nebraska",
+0
+],
+"LRK01": [
+34.7444,
+-92.2881,
+"Little Rock, Arkansas",
+0
+],
+"MNL01": [
+32.5094,
+-92.1183,
+"Monroe, Louisiana",
+0
+],
+"MRA01": [
+34.7736,
+-90.7575,
+"Marianna, Arkansas",
+0
+],
+"FUL01": [
+36.5092,
+-88.8789,
+"Fulton, Kentucky",
+0
+],
+"PAI01": [
+41.7394,
+-81.2497,
+"Painesville, Ohio",
+0
+],
+"RIC05": [
+37.5408,
+-77.4367,
+"Richmond, Virginia",
+0
+],
+"FOR04": [
+41.0806,
+-85.1392,
+"Fort Wayne, Indiana",
+0
+],
+"HAR02": [
+41.7625,
+-72.6742,
+"Hartford, Connecticut",
+0
+],
+"HOU05": [
+29.5875,
+-90.7161,
+"Houma, Louisiana",
+0
+],
+"OWE01": [
+37.7578,
+-87.1183,
+"Owensboro, Kentucky",
+0
+],
+"PTA01": [
+29.8717,
+-93.935,
+"Port Arthur, Texas",
+0
+],
+"SHW01": [
+35.3425,
+-96.9339,
+"Shawnee, Oklahoma",
+0
+],
+"SPA01": [
+38.1492,
+-89.7306,
+"Sparta, Illinois",
+0
+],
+"SPR06": [
+42.1014,
+-72.5903,
+"Springfield, Massachusetts",
+0
+],
+"WAR02": [
+41.2383,
+-80.8144,
+"Warren, Ohio",
+0
+],
+"JON01": [
+35.8198,
+-90.679,
+"Jonesboro, Arkansas",
+0
+],
+"LKC01": [
+30.2294,
+-93.2169,
+"Lake Charles, Louisiana",
+0
+],
+"OSH01": [
+44.0242,
+-88.5611,
+"Oshkosh, Wisconsin",
+0
+],
+"STP02": [
+44.9478,
+-93.1039,
+"Saint Paul, Minnesota",
+0
+],
+"WAH01": [
+46.2721,
+-96.6122,
+"Wahpeton, North Dakota",
+0
+],
+"DEF01": [
+41.2722,
+-84.3656,
+"Defiance, Ohio",
+0
+],
+"FIN01": [
+41.0428,
+-83.6422,
+"Findlay, Ohio",
+0
+],
+"TOP01": [
+39.0347,
+-95.6956,
+"Topeka, Kansas",
+0
+],
+"APP01": [
+44.2667,
+-88.4,
+"Appleton, Wisconsin",
+0
+],
+"CAN04": [
+40.5578,
+-90.0342,
+"Canton, Illinois",
+0
+],
+"HOP01": [
+36.8547,
+-87.4889,
+"Hopkinsville, Kentucky",
+0
+],
+"KOK02": [
+40.4822,
+-86.1317,
+"Kokomo, Indiana",
+0
+],
+"WIL05": [
+41.2444,
+-77.0186,
+"Williamsport, Pennsylvania",
+0
+],
+"BEA01": [
+30.08,
+-94.1267,
+"Beaumont, Texas",
+0
+],
+"FOR05": [
+41.0806,
+-85.1392,
+"Fort Wayne, Indiana",
+0
+],
+"GRA03": [
+42.9633,
+-85.6678,
+"Grand Rapids, Michigan",
+0
+],
+"LSL01": [
+41.3639,
+-89.1083,
+"La Salle, Illinois",
+0
+],
+"NOR03": [
+41.2444,
+-82.6089,
+"Norwalk, Ohio",
+0
+],
+"GBW01": [
+44.5133,
+-88.0158,
+"Green Bay, Wisconsin",
+0
+],
+"STM01": [
+40.5489,
+-84.3733,
+"St. Marys, Ohio",
+0
+],
+"PTK01": [
+37.4108,
+-94.6983,
+"Pittsburg, Kansas",
+0
+],
+"PTX01": [
+33.6389,
+-95.5461,
+"Paris, Texas",
+0
+],
+"BHM01": [
+42.1167,
+-86.4542,
+"Benton Harbor, Michigan",
+0
+],
+"NOR01": [
+36.8469,
+-76.2853,
+"Norfolk, Virginia",
+0
+],
+"SHR01": [
+32.4639,
+-93.7944,
+"Shreveport, Louisiana",
+0
+],
+"STC01": [
+45.5342,
+-94.1717,
+"St. Cloud, Minnesota",
+0
+],
+"SUN01": [
+40.8639,
+-76.7892,
+"Sunbury, Pennsylvania",
+0
+],
+"UNI01": [
+39.9,
+-79.7244,
+"Uniontown, Pennsylvania",
+0
+],
+"AXC01": [
+32.8886,
+-85.9306,
+"Alexander City, Alabama",
+0
+],
+"BAN01": [
+40.8667,
+-75.2108,
+"Bangor, Pennsylvania",
+0
+],
+"DEN03": [
+39.74,
+-104.99,
+"Denver",
+0
+],
+"DOT01": [
+31.2647,
+-85.3544,
+"Dothan, Alabama",
+0
+],
+"FDI01": [
+42.5025,
+-94.1708,
+"Fort Dodge, Iowa",
+0
+],
+"FTS01": [
+35.3797,
+-94.3819,
+"Fort Smith, Arkansas",
+0
+],
+"LEX01": [
+38.0464,
+-84.4969,
+"Lexington, Kentucky",
+0
+],
+"NWO01": [
+40.0792,
+-82.3972,
+"Newark, Ohio",
+0
+],
+"OXF01": [
+40.2531,
+-99.6322,
+"Oxford, Nebraska",
+0
+],
+"RKM01": [
+35.9683,
+-77.8044,
+"Rocky Mount, North Carolina",
+0
+],
+"TUS01": [
+33.2764,
+-87.4694,
+"Tuscaloosa, Alabama",
+0
+],
+"VAN01": [
+40.5994,
+-79.5697,
+"Vandergrift, Pennsylvania",
+0
+],
+"WFI01": [
+37.8903,
+-88.9319,
+"West Frankfort, Illinois",
+0
+]
+}

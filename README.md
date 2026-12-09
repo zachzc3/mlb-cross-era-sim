@@ -13,7 +13,7 @@ Live: https://zachzc3.github.io/mlb-cross-era-sim/
 - **Team history** (`#team/HG`): all-time and postseason records, pennants, titles and every season with its record, runs, offense and run-prevention ratings, Elo and finish.
 - **Season** (`#season/NYY/1927`): every game with the pregame Elo win chance and the Elo change, plus that season's major league (or Negro Leagues) teams ranked by Elo.
 - **Managers** (`#managers/mackco01`): every major league and Negro Leagues manager with official record, pennants, titles, postseason record and Elo per season (the Elo their teams gained in the games they ran, per full season), season by season; a leaderboard ranked by wins, titles, Elo or win percentage. Season pages, team history and the tale of the tape name each team-season's managers.
-- **Ballparks** (`#parks/DEN02`): every park that hosted a major league or Negro Leagues home game, with its home record, home edge over Elo (home win share minus what Elo expected with no home field) and run factor (runs per game there ÷ the same teams' road games), season by season; a park leaderboard; home-field advantage by season since 1876; and each franchise's home and road records for any span. Season pages and the tale of the tape show each team-season's home park and home/road split.
+- **Ballparks** (`#parks/DEN02`): a zoomable map of every park, for all time or one season, coloured by league, run factor or home edge; every park that hosted a major league or Negro Leagues home game, with its home record, home edge over Elo (home win share minus what Elo expected with no home field) and run factor (runs per game there ÷ the same teams' road games), season by season; a park leaderboard; home-field advantage by season since 1876; and each franchise's home and road records for any span. Season pages and the tale of the tape show each team-season's home park and home/road split.
 - **Postseason & World Series** (`#postseason`): every World Series (and the 1884–90 World's Series, the 1892 Championship Series and the Negro World Series), every pennant, champions ranked by Elo, and each franchise's postseason record.
 - **Upsets** (`#upsets`): the 100 biggest upsets by the winner's pregame Elo chance, by team, span or postseason only, and the share of games won by the Elo underdog each season.
 
@@ -27,6 +27,8 @@ Every league MLB counts as major, except the National Association (1871–75): t
 | --- | --- | --- |
 | [Retrosheet](https://www.retrosheet.org) game logs (`gl1871_2025.zip`: regular season and postseason, updated Dec 7, 2025) | Dates, teams, leagues, scores, parks and managers of every major league game, 1876–2025 | Free to use with the notice above ([terms](https://www.retrosheet.org/notice.txt)) |
 | Retrosheet ballpark codes (`ballparks.zip`, `ballparks.csv`) | Park names, other names, cities | Same as the game logs |
+| Wikipedia (API, `prop=coordinates`) | Park coordinates (city coordinates where a park has no article with coordinates) | CC BY-SA |
+| [us-atlas](https://github.com/topojson/us-atlas) 3.0.1 and [world-atlas](https://github.com/topojson/world-atlas) 2.0.2, loaded from jsDelivr | Map outlines | ISC; US Census and Natural Earth data, public domain |
 | Retrosheet Negro Leagues game file (`negroleagues.zip`, `gameinfo.csv`) | Dates, teams and scores of Negro Leagues games (league and postseason games, not exhibitions), 1920–48 | Same |
 | [Lahman Baseball Database](https://sabr.org/lahman-database/), version 2025 (`Teams.csv`, `SeriesPost.csv`, `TeamsFranchises.csv`, `Managers.csv`, `People.csv`) | Franchise ids, team names by season, leagues, pennants, division titles, official records, postseason series, managers' records and names | CC BY-SA 3.0 (copyright SABR; Negro Leagues data from Seamheads) |
 
@@ -42,9 +44,11 @@ curl -L -o raw/ballparks.zip https://www.retrosheet.org/ballparks.zip
 # Lahman CSVs: download Teams.csv, SeriesPost.csv, TeamsFranchises.csv, Managers.csv and People.csv from https://sabr.org/lahman-database/ into raw/lahman/
 # unzip gl1871_2025.zip into raw/gl1871_2025/, negroleagues.zip into raw/negroleagues/ and ballparks.zip into raw/ballparks/
 python -I scripts/build.py raw .
+# only when parks change: look up coordinates on Wikipedia (writes scripts/park_coords.json), then build again
+python -I scripts/geo.py . raw/wiki
 ```
 
-`scripts/build.py` writes `seasons.json` (every team-season), `teams/<franchise>.json` (every game of one franchise: date, opponent, home/away/neutral, score, postseason round, Elo before and after, pregame win chance), `champions.json`, `series.json` (every postseason series), `upsets.json` (each season's 100 biggest upsets and every postseason game), `teams.json`, `parks.json` (every park: home record, home edge, run factor and each season's home team, games, record, runs and run factor), `hfa.json` (home win share, Elo expectation and runs by season), `managers.json` (every manager's stints: franchise, season, official W–L, Elo over the games managed, pennant and title credit) and `meta.json`. `scripts/franchises.py` holds colours and league names. After changing any `.json` file, bump `DATA_V` near the top of `index.html`.
+`scripts/build.py` writes `seasons.json` (every team-season), `teams/<franchise>.json` (every game of one franchise: date, opponent, home/away/neutral, score, postseason round, Elo before and after, pregame win chance), `champions.json`, `series.json` (every postseason series), `upsets.json` (each season's 100 biggest upsets and every postseason game), `teams.json`, `parks.json` (every park: home record, home edge, run factor and each season's home team, games, record, runs and run factor), `hfa.json` (home win share, Elo expectation and runs by season), `managers.json` (every manager's stints: franchise, season, official W–L, Elo over the games managed, pennant and title credit) and `meta.json`. `scripts/franchises.py` holds colours and league names. `scripts/park_coords.json` holds each park's coordinates and the Wikipedia article they came from (`scripts/geo.py` makes it; its `MANUAL` list fixes parks the search gets wrong). After changing any `.json` file, bump `DATA_V` near the top of `index.html`.
 
 ## How the ratings are built
 
@@ -60,7 +64,7 @@ python -I scripts/build.py raw .
 ## Next steps
 
 1. **Managerial trees**: who played for or coached under whom, from Wikipedia.
-2. **Ballpark map**: coordinates from Wikipedia (CC BY-SA), and a choice of any historic park for a neutral-site game.
+2. **More on ballparks**: a choice of any historic park for a neutral-site game, and exact coordinates for the ~40 old parks now placed at their city.
 3. **Draft**: every pick from Wikipedia's yearly MLB draft articles (1965 on).
 4. **Rivalries**: head-to-head records, streaks and upsets for Yankees–Red Sox, Dodgers–Giants, Cubs–Cardinals and the rest.
 5. **Players**: team-season leaders and star power from Lahman's batting and pitching tables, and starting pitchers from the game logs, so a simulated game could use the probable starters.

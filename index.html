@@ -95,7 +95,7 @@ footer{color:var(--mute);font-size:13px}
 @media(max-width:760px){.pick,.teams,.grid2{grid-template-columns:minmax(0,1fr)}.vs{padding:0;text-align:center}.tm.b{grid-template-columns:minmax(0,1fr) auto;text-align:left}.tm.b .sc{order:0}.facts,.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.efig{height:320px}}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V='20261209d';</script>
+const DATA_V='20261209e';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
@@ -186,7 +186,10 @@ const DATA_V='20261209d';</script>
 
 <main class="band" style="padding-top:0" id="vPark" hidden><div class="wrap">
 <div class="ectl"><div class="grow" style="flex:0 1 420px"><label for="pSel">Ballpark</label><select id="pSel"></select></div></div>
-<section class="board" style="margin-top:16px"><div class="thead" id="pHead"></div><div class="facts six" id="pFacts"></div></section>
+<div class="card" style="margin-top:16px"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end"><h2 style="margin:0">Ballpark map</h2><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end"><div><label>Show</label><div class="seg" id="mapShow"><button data-v="all" aria-pressed="true">Every park</button><button data-v="yr" aria-pressed="false">One season</button></div></div><div class="sm" style="flex:0 0 100px"><label for="mapYr">Season</label><select id="mapYr"></select></div><div><label>Colour</label><div class="seg" id="mapCol"><button data-v="kind" aria-pressed="true">League</button><button data-v="pf" aria-pressed="false">Run factor</button><button data-v="edge" aria-pressed="false">Home edge</button></div></div></div></div>
+<div class="fig" id="mapFig" style="height:clamp(300px,52vw,560px);margin-top:12px;touch-action:none"><svg id="mapSvg" role="img" aria-label="Map of ballparks"></svg><div class="tip" id="mapTip" hidden></div></div>
+<p class="note" id="mapNote"></p></div>
+<section class="board" style="margin-top:20px"><div class="thead" id="pHead"></div><div class="facts six" id="pFacts"></div></section>
 <div class="card" style="margin-top:20px"><h2>Season by season</h2><p class="note" style="margin:0 0 8px">Regular-season home games only. Run factor is runs per game here divided by runs per game in the same team's road games that season (above 1 favours hitters). Tap a row for that season.</p><div class="scroll" style="max-height:520px;overflow-y:auto"><table class="click" id="pTbl"></table></div></div>
 <div class="card" style="margin-top:20px"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end"><h2 style="margin:0">Every ballpark</h2><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end"><div><label>Rank by</label><div class="seg" id="pSort"><button data-v="g" aria-pressed="true">Games</button><button data-v="edge" aria-pressed="false">Home edge</button><button data-v="pf" aria-pressed="false">Run factor</button></div></div><div><label>Parks</label><div class="seg" id="pSet"><button data-v="now" aria-pressed="false">In use</button><button data-v="mlb" aria-pressed="true">Major league</button><button data-v="nel" aria-pressed="false">Negro Leagues</button></div></div><div><label for="pMin">At least</label><select id="pMin" style="width:auto"><option value="0">any games</option><option value="25">25 games</option><option value="81">81 games</option><option value="500" selected>500 games</option><option value="2000">2,000 games</option></select></div></div></div>
 <p class="note" style="margin:8px 0 8px" id="pNote"></p><div class="scroll" style="max-height:640px;overflow-y:auto"><table class="click" id="pList"></table></div></div>
@@ -213,7 +216,7 @@ const DATA_V='20261209d';</script>
 
 <footer class="band"><div class="wrap">
 <p class="notice">The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at <a href="https://www.retrosheet.org">www.retrosheet.org</a>.</p>
-<p>Game results: Retrosheet game logs (major leagues 1876–2025, postseason included) and Retrosheet's Negro Leagues game file (1920–1948). Team names, leagues, pennants and postseason series from the <a href="https://sabr.org/lahman-database/">Lahman Baseball Database</a> (CC BY-SA 3.0; its Negro Leagues data is from Seamheads). Elo, run ratings and simulations computed for this page; the data files are shared under CC BY-SA 3.0. No team logos are used. Not affiliated with Major League Baseball. A companion to the <a href="https://zachzc3.github.io/nfl-cross-era-sim/">Cross-Era NFL Simulator</a> and the <a href="https://zachzc3.github.io/cfb-cross-era-sim/">Cross-Era College Football Simulator</a>.</p>
+<p>Game results: Retrosheet game logs (major leagues 1876–2025, postseason included) and Retrosheet's Negro Leagues game file (1920–1948). Team names, leagues, pennants and postseason series from the <a href="https://sabr.org/lahman-database/">Lahman Baseball Database</a> (CC BY-SA 3.0; its Negro Leagues data is from Seamheads). Park locations from Wikipedia (CC BY-SA); map outlines from <a href="https://github.com/topojson/us-atlas">us-atlas</a> (US Census) and <a href="https://github.com/topojson/world-atlas">world-atlas</a> (Natural Earth), drawn with D3. Elo, run ratings and simulations computed for this page; the data files are shared under CC BY-SA 3.0. No team logos are used. Not affiliated with Major League Baseball. A companion to the <a href="https://zachzc3.github.io/nfl-cross-era-sim/">Cross-Era NFL Simulator</a> and the <a href="https://zachzc3.github.io/cfb-cross-era-sim/">Cross-Era College Football Simulator</a>.</p>
 </div></footer>
 
 <script>
@@ -279,9 +282,9 @@ function init(){
   $('mK').textContent=`K = ${M.K} and ${M.HFA} Elo of home field`;$('mNew').textContent=M.newTeam;$('mR').textContent=M.nbR.toFixed(1);
   $('mHfa').textContent=`${((Math.sqrt(M.runHfa)-1)*100).toFixed(1)}% more runs`;
   $('thru').textContent=`Data runs through the ${M.lastSeason} World Series (${new Date(M.lastDate+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}); ${M.lastSeason+1} will be added when Retrosheet publishes it.`;
-  setupSim();setupElo();setupTeam();setupSeason();setupMgr();setupPark();setupPO();setupUp();
+  setupSim();setupElo();setupTeam();setupSeason();setupMgr();setupPark();setupMap();setupPO();setupUp();
   addEventListener('hashchange',route);route();
-  addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(!$('vElo').hidden)drawElo();if(!$('vSim').hidden&&lastSim)drawHist(lastSim);if(!$('vUp').hidden)drawUpChart();if(!$('vPark').hidden)drawHfa()},150)});
+  addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(!$('vElo').hidden)drawElo();if(!$('vSim').hidden&&lastSim)drawHist(lastSim);if(!$('vUp').hidden)drawUpChart();if(!$('vPark').hidden){drawHfa();drawMap()}},150)});
 }
 
 /* ---------------- head to head ---------------- */
@@ -551,7 +554,7 @@ function routePark(p){
   const ties=k.g-k.w-k.l;
   $('pFacts').innerHTML=[[k.g.toLocaleString(),'Home games'],[`${k.w}–${k.l}${ties?'–'+ties:''}`,`Home record (${pct3((k.w+ties/2)/k.g)})`],[pp(k.edge),'Home edge over Elo'],[k.pf?k.pf.toFixed(2):'—','Run factor'],[k.teams.length,k.teams.length===1?'Home team':'Home teams'],[new Set(k.ys.map(y=>y[0])).size,'Seasons']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
   $('pTbl').innerHTML=`<thead><tr><th>Season</th><th class="l">Home team</th><th>Games</th><th>Home W–L</th><th>Runs per game</th><th>Run factor</th></tr></thead><tbody>${[...k.ys].reverse().map(y=>`<tr data-k="${y[1]}|${y[0]}"><td>${y[0]}</td><td class="l"><span class="sw" style="background:${TM[y[1]]?.c1||'#888'}"></span>${esc(tname(y[1],y[0]))}</td><td>${y[2]}</td><td>${y[3]}–${y[4]}</td><td>${y[5].toFixed(2)}</td><td>${y[6]===null?'—':y[6].toFixed(2)}</td></tr>`).join('')}</tbody>`;
-  drawParkList();drawHfa();drawHomeRoad();
+  drawParkList();drawHfa();drawHomeRoad();drawMap();
 }
 function drawParkList(){
   const by=segv('pSort'),set=segv('pSet'),min=+$('pMin').value,cur=$('pSel').value;
@@ -578,6 +581,50 @@ function drawHomeRoad(){
   const [f,t]=$('hrEra').value.split('-').map(Number);
   const rows=T.filter(x=>x.active).map(x=>{const ss=S.filter(r=>r.id===x.id&&r.s>=f&&r.s<=t&&r.hw!==undefined),sum=k=>ss.reduce((a,r)=>a+r[k],0);const hw=sum('hw'),hl=sum('hl'),aw=sum('aw'),al=sum('al');return{x,hw,hl,aw,al,h:hw/(hw+hl),a:aw/(aw+al)}}).filter(r=>r.hw+r.hl).sort((a,b)=>(b.h-b.a)-(a.h-a.a));
   $('hrTbl').innerHTML=`<thead><tr><th>#</th><th class="l">Franchise</th><th>Home W–L</th><th>Home %</th><th>Road W–L</th><th>Road %</th><th>Gap</th></tr></thead><tbody>${rows.map((r,i)=>`<tr data-id="${r.x.id}"><td>${i+1}</td><td class="l"><span class="sw" style="background:${r.x.c1}"></span>${esc(r.x.nm)}</td><td>${r.hw}–${r.hl}</td><td>${pct3(r.h)}</td><td>${r.aw}–${r.al}</td><td>${pct3(r.a)}</td><td>${pp(r.h-r.a)}</td></tr>`).join('')}</tbody>`;
+}
+
+/* ---------------- ballpark map ---------------- */
+let MAPLIB=null,mapZ=null,mapT=d3id();
+function d3id(){return{k:1,x:0,y:0}}
+const loadScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(e)});
+function mapLib(){return MAPLIB||(MAPLIB=loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js').then(()=>loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js')).then(()=>Promise.all([fetch('https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/states-10m.json').then(r=>r.json()),fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json').then(r=>r.json())])).then(([us,world])=>({states:topojson.feature(us,us.objects.states),borders:topojson.mesh(us,us.objects.states,(a,b)=>a!==b),land:topojson.feature(world,world.objects.countries)})))}
+function setupMap(){
+  $('mapYr').innerHTML=Array.from({length:M.lastSeason-M.firstSeason+1},(_,i)=>`<option>${M.lastSeason-i}</option>`).join('');$('mapYr').value=1927;
+  seg('mapShow',drawMap);seg('mapCol',drawMap);$('mapYr').onchange=()=>{setSeg('mapShow','yr');drawMap()};
+}
+function drawMap(){
+  const fig=$('mapFig'),svg=$('mapSvg');
+  if(!window.d3||!window.topojson){$('mapNote').textContent='Loading the map…';mapLib().then(drawMap).catch(e=>{$('mapNote').textContent='The map could not be loaded.';console.error(e)});return}
+  MAPLIB.then(geo=>{
+    const W=fig.clientWidth||900,H=fig.clientHeight||500,show=segv('mapShow'),col=segv('mapCol'),yr=+$('mapYr').value,cur=$('pSel').value;
+    const parks=PK.filter(p=>p.ll&&p.ll[0]>20&&(show==='all'||p.ys.some(y=>y[0]===yr)));
+    const proj=d3.geoAlbers().parallels([29.5,45.5]).rotate([90,0]).center([0,38.5]);
+    proj.fitExtent([[10,10],[W-10,H-10]],{type:'MultiPoint',coordinates:[[-122.6,47.7],[-71,42.4],[-80.2,25.8],[-118.2,33.8],[-73.5,45.6]]});
+    const path=d3.geoPath(proj),mx=Math.max(...PK.map(p=>p.g));
+    const games=p=>show==='yr'?p.ys.filter(y=>y[0]===yr).reduce((a,y)=>a+y[2],0):p.g;
+    const rr=p=>Math.max(2.2,Math.sqrt(games(p)/(show==='yr'?81:mx))*(show==='yr'?6:14));
+    const pfOf=p=>{if(show!=='yr')return p.pf;const y=p.ys.filter(y=>y[0]===yr&&y[6]!=null);return y.length?y.reduce((a,y)=>a+y[6]*y[2],0)/y.reduce((a,y)=>a+y[2],0):null};
+    const edgeOf=p=>p.edge;
+    const div=(v,lo,hi)=>v==null?'#888':d3.interpolateRdBu(1-Math.max(0,Math.min(1,(v-lo)/(hi-lo))));
+    const fill=p=>col==='pf'?div(pfOf(p),.85,1.15):col==='edge'?div(edgeOf(p),-.02,.1):p.nel?'var(--c3)':pNow(p)?'var(--acc)':'var(--c1)';
+    const sorted=[...parks].sort((a,b)=>games(b)-games(a));
+    let g=`<g id="mapG"><path d="${path(geo.land)}" fill="color-mix(in srgb,var(--ink) 6%,var(--card))" stroke="var(--line)" stroke-width=".6"/><path d="${path(geo.states)}" fill="color-mix(in srgb,var(--ink) 4%,var(--card))"/><path d="${path(geo.borders)}" fill="none" stroke="var(--line)" stroke-width=".7"/>`;
+    for(const p of sorted){const xy=proj([p.ll[1],p.ll[0]]);if(!xy)continue;g+=`<circle class="pk" data-id="${p.id}" cx="${xy[0].toFixed(1)}" cy="${xy[1].toFixed(1)}" r="${rr(p).toFixed(1)}" fill="${fill(p)}" fill-opacity="${p.ll[2]?.75:.3}" stroke="${p.id===cur?'var(--ink)':'var(--card)'}" stroke-width="${p.id===cur?2.5:.8}" style="cursor:pointer"/>`}
+    g+='</g>';
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+    const G=svg.querySelector('#mapG'),apply=t=>{mapT=t;G.setAttribute('transform',`translate(${t.x},${t.y}) scale(${t.k})`);for(const c of G.querySelectorAll('circle')){c.setAttribute('transform',`translate(${c.getAttribute('cx')*(1-1/t.k)},${c.getAttribute('cy')*(1-1/t.k)}) scale(${1/t.k})`)}};
+    mapZ=d3.zoom().scaleExtent([1,24]).translateExtent([[0,0],[W,H]]).on('zoom',e=>apply(e.transform));d3.select(svg).call(mapZ).on('dblclick.zoom',null);
+    d3.select(svg).call(mapZ.transform,d3.zoomIdentity.translate(mapT.x,mapT.y).scale(mapT.k));
+    const tip=$('mapTip');
+    svg.onmousemove=e=>{const c=e.target.closest('circle.pk');if(!c){tip.hidden=true;return}const p=PX[c.dataset.id],bb=fig.getBoundingClientRect();
+      const ys=show==='yr'?p.ys.filter(y=>y[0]===yr):null,pf=pfOf(p);
+      tip.hidden=false;tip.innerHTML=`<b>${esc(p.nm)}</b>, ${esc(p.city)}<br>${pYrs(p)} · ${ys?ys.map(y=>esc(tname(y[1],yr))+' '+y[3]+'–'+y[4]).join(', '):p.teams.filter(t=>t[3]>=20||p.teams.length===1).slice(0,3).map(t=>esc(tname(t[0],t[2]))).join(', ')}<br>${ys?'':p.g.toLocaleString()+' home games · '}run factor ${pf?pf.toFixed(2):'—'} · home edge ${pp(p.edge)}${p.ll[2]?'':'<br><i>Placed at its city</i>'}`;
+      tip.style.left=Math.min(e.clientX-bb.left+12,bb.width-290)+'px';tip.style.top=Math.max(0,e.clientY-bb.top-80)+'px'};
+    svg.onmouseleave=()=>tip.hidden=true;
+    svg.onclick=e=>{const c=e.target.closest('circle.pk');if(c)go('parks/'+c.dataset.id)};
+    const n=parks.length,leg=col==='kind'?'<span class="sw" style="background:var(--acc)"></span>in use in '+M.lastSeason+' <span class="sw" style="background:var(--c1);margin-left:10px"></span>former major league <span class="sw" style="background:var(--c3);margin-left:10px"></span>Negro Leagues':col==='pf'?'<span class="sw" style="background:'+div(.86,.85,1.15)+'"></span>pitchers’ park (0.85) <span class="sw" style="background:#f7f7f7;margin-left:10px;border:1px solid var(--line)"></span>average <span class="sw" style="background:'+div(1.14,.85,1.15)+';margin-left:10px"></span>hitters’ park (1.15+)':'<span class="sw" style="background:'+div(-.02,-.02,.1)+'"></span>no home edge <span class="sw" style="background:'+div(.1,-.02,.1)+';margin-left:10px"></span>home teams won 10 points more than Elo expected';
+    $('mapNote').innerHTML=`${leg}<br>${n} parks${show==='yr'?' with home games in '+yr:''}; dot size by home games. Faint dots are placed at their city because Wikipedia has no coordinates for the park. Scroll or pinch to zoom; drag to pan; tap a park for its page. Puerto Rico's Hiram Bithorn Stadium (Expos, 2003–04) is off the map. Coordinates from Wikipedia (CC BY-SA).`;
+  });
 }
 
 /* ---------------- postseason ---------------- */
