@@ -13,6 +13,8 @@ Interested parties may contact Retrosheet at "www.retrosheet.org".
 Only dates, teams, scores and leagues are read from the games. Elo and run ratings are computed here.
 """
 import csv
+import zipfile
+import re
 import glob
 import json
 import math
@@ -424,8 +426,98 @@ def main(raw, out):
     w('meta.json', meta)
     parks(raw, games, seasons, w)
     managers(raw, out, games, lteams, tid_map, ts, seasons, w)
+    spray(raw, lteams, by_retro, w)
     print(f"{len(games)} games, {len(seasons)} team-seasons, {len(champs)} champions/pennants, {len(ulist)} upset rows, through {meta['lastDate']}")
     return games
+
+
+ZONES = ('LF line', 'LF', 'LC', 'CF', 'RC', 'RF', 'RF line')
+HR_RE = re.compile(r'^HR?(\d)?(?=[/.+#!?]|$)')
+LOC_RE = re.compile(r'^[FLGP]?([1-9]{1,2}[A-Z]*)[+-]?$')
+
+
+def hr_zone(ev):
+    """Field zone (0 LF line .. 6 RF line) of a Retrosheet home-run event, None if not recorded, False if not a HR."""
+    ev = ev.split('.')[0]
+    m = HR_RE.match(ev)
+    if not m:
+        return False
+    loc = None
+    for t in ev.split('/')[1:]:
+        lm = LOC_RE.match(t)
+        if lm:
+            loc = lm.group(1)
+            break
+    if loc is None and m.group(1):
+        loc = m.group(1)    # inside-the-park home run: the fielder who chased it
+    if not loc:
+        return None
+    for pre, z in (('7L', 0), ('78', 2), ('7', 1), ('89', 4), ('8', 3), ('9L', 6), ('9', 5)):
+        if loc.startswith(pre):
+            return z
+    return None
+
+
+def spray(raw, lteams, by_retro, w):
+    """hr.json from Retrosheet play-by-play (regular season): home runs by field zone for every team-season
+    (hit and allowed, with its leading hitters) and every park-season. Skipped if raw/events is missing."""
+    files = sorted(glob.glob(os.path.join(raw, 'events', '*eve.zip')))
+    if not files:
+        print('no raw/events: hr.json not rebuilt')
+        return
+    people = {}
+    for r in csv.DictReader(open(os.path.join(raw, 'lahman', 'People.csv'), encoding='utf-8-sig')):
+        if r['retroID']:
+            people[r['retroID']] = (r['nameFirst'] + ' ' + r['nameLast']).strip()
+    zero = lambda: [0] * 8           # 7 zones + home runs with no zone
+    hit, alw, park = defaultdict(zero), defaultdict(zero), defaultdict(zero)
+    bat = defaultdict(zero)          # (fid, season, batter) -> zones
+    skipped = Counter()
+    for f in files:
+        zf = zipfile.ZipFile(f)
+        for nm in zf.namelist():
+            if not nm.upper().endswith(('.EVA', '.EVN')):
+                continue
+            s = int(re.match(r'\d{4}', nm).group())
+            info = {}
+            for line in zf.read(nm).decode('latin1').splitlines():
+                if line.startswith('id,'):
+                    info = {}
+                elif line.startswith('info,'):
+                    _, k, *v = line.split(',')
+                    info[k] = ','.join(v)
+                elif line.startswith('play,'):
+                    x = line.split(',')
+                    z = hr_zone(x[6])
+                    if z is False:
+                        continue
+                    v, h = by_retro.get((s, info.get('visteam'))), by_retro.get((s, info.get('hometeam')))
+                    if not v or not h:
+                        skipped['team'] += 1
+                        continue
+                    b, fl = (v, h) if x[2] == '0' else (h, v)
+                    zi = 7 if z is None else z
+                    hit[(b['franchID'], s)][zi] += 1
+                    alw[(fl['franchID'], s)][zi] += 1
+                    park[(info.get('site'), s)][zi] += 1
+                    bat[(b['franchID'], s, x[3])][zi] += 1
+    lah = {(r['franchID'], int(r['yearID'])): r for r in lteams}
+    by_ts = defaultdict(list)
+    for (fid, s, pid), zs in bat.items():
+        by_ts[(fid, s)].append((pid, zs))
+    t = {}
+    for k in hit.keys() | alw.keys():
+        L = lah.get(k)
+        tops = sorted(by_ts[k], key=lambda q: (-sum(q[1][:7]), -sum(q[1])))[:12]
+        t[f'{k[0]}|{k[1]}'] = [hit[k], alw[k], int(L['HR']) if L else None, int(L['HRA']) if L else None,
+                               [[people.get(pid, pid), zs] for pid, zs in tops if sum(zs[:7])]]
+    pk = defaultdict(list)
+    for (pid, s), zs in sorted(park.items(), key=lambda q: q[0][1]):
+        pk[pid].append([s] + zs)
+    w('hr.json', dict(zones=ZONES, t=t, p=pk))
+    tot = sum(sum(v) for v in hit.values())
+    print(f'hr.json: {tot} home runs in play-by-play, {sum(sum(v[:7]) for v in hit.values())} with a zone, '
+          f'{len(t)} team-seasons, {len(pk)} parks; skipped {dict(skipped)}')
 
 
 def parks(raw, games, seasons, w):

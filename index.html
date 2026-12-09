@@ -93,9 +93,10 @@ a{color:var(--acc)}
 .notice{font-weight:600;color:var(--ink)}
 footer{color:var(--mute);font-size:13px}
 @media(max-width:760px){.pick,.teams,.grid2{grid-template-columns:minmax(0,1fr)}.vs{padding:0;text-align:center}.tm.b{grid-template-columns:minmax(0,1fr) auto;text-align:left}.tm.b .sc{order:0}.facts,.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.efig{height:320px}}
+.spr{max-width:560px;margin:10px auto 0}.spr svg{width:100%;height:auto;display:block}.spr text{font-size:12px;fill:var(--ink)}.spr .n{font-weight:700;font-size:15px}.spr .p{fill:var(--mute);font-size:11px}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V='20261209e';</script>
+const DATA_V='20261209f';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
@@ -172,6 +173,7 @@ const DATA_V='20261209e';</script>
 <main class="band" style="padding-top:0" id="vSeason" hidden><div class="wrap">
 <div class="ectl"><div class="grow" style="flex:0 1 360px"><label for="sTeam">Team</label><select id="sTeam"></select></div><div class="sm"><label for="sYear">Season</label><select id="sYear"></select></div><button id="sPrev" aria-label="Previous season">◀</button><button id="sNext" aria-label="Next season">▶</button><button id="sSim">Simulate this team</button></div>
 <section class="board" style="margin-top:16px"><div class="thead" id="sHead"></div><div class="facts six" id="sFacts"></div></section>
+<div class="card" style="margin-top:20px"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end"><h2 style="margin:0">Home run spray chart</h2><div class="grow" style="flex:0 1 300px"><label for="sprSel">Home runs</label><select id="sprSel"></select></div></div><div class="spr" id="sprS"></div><p class="note" id="sprSNote"></p></div>
 <div class="card" style="margin-top:20px"><h2>Games</h2><div class="scroll" style="max-height:640px;overflow-y:auto"><table id="sTbl"></table></div><p class="note">Win chance is the team's pregame chance from both teams' Elo going in, with home field.</p></div>
 <div class="card" style="margin-top:20px"><h2>Standings</h2><p class="note" style="margin:0 0 8px" id="stNote"></p><div class="scroll"><table class="click" id="stTbl"></table></div></div>
 </div></main>
@@ -190,6 +192,7 @@ const DATA_V='20261209e';</script>
 <div class="fig" id="mapFig" style="height:clamp(300px,52vw,560px);margin-top:12px;touch-action:none"><svg id="mapSvg" role="img" aria-label="Map of ballparks"></svg><div class="tip" id="mapTip" hidden></div></div>
 <p class="note" id="mapNote"></p></div>
 <section class="board" style="margin-top:20px"><div class="thead" id="pHead"></div><div class="facts six" id="pFacts"></div></section>
+<div class="card" style="margin-top:20px"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end"><h2 style="margin:0">Home run spray chart</h2><div class="sm" style="flex:0 0 160px"><label for="sprYr">Seasons</label><select id="sprYr"></select></div></div><div class="spr" id="sprP"></div><p class="note" id="sprPNote"></p></div>
 <div class="card" style="margin-top:20px"><h2>Season by season</h2><p class="note" style="margin:0 0 8px">Regular-season home games only. Run factor is runs per game here divided by runs per game in the same team's road games that season (above 1 favours hitters). Tap a row for that season.</p><div class="scroll" style="max-height:520px;overflow-y:auto"><table class="click" id="pTbl"></table></div></div>
 <div class="card" style="margin-top:20px"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end"><h2 style="margin:0">Every ballpark</h2><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end"><div><label>Rank by</label><div class="seg" id="pSort"><button data-v="g" aria-pressed="true">Games</button><button data-v="edge" aria-pressed="false">Home edge</button><button data-v="pf" aria-pressed="false">Run factor</button></div></div><div><label>Parks</label><div class="seg" id="pSet"><button data-v="now" aria-pressed="false">In use</button><button data-v="mlb" aria-pressed="true">Major league</button><button data-v="nel" aria-pressed="false">Negro Leagues</button></div></div><div><label for="pMin">At least</label><select id="pMin" style="width:auto"><option value="0">any games</option><option value="25">25 games</option><option value="81">81 games</option><option value="500" selected>500 games</option><option value="2000">2,000 games</option></select></div></div></div>
 <p class="note" style="margin:8px 0 8px" id="pNote"></p><div class="scroll" style="max-height:640px;overflow-y:auto"><table class="click" id="pList"></table></div></div>
@@ -282,7 +285,7 @@ function init(){
   $('mK').textContent=`K = ${M.K} and ${M.HFA} Elo of home field`;$('mNew').textContent=M.newTeam;$('mR').textContent=M.nbR.toFixed(1);
   $('mHfa').textContent=`${((Math.sqrt(M.runHfa)-1)*100).toFixed(1)}% more runs`;
   $('thru').textContent=`Data runs through the ${M.lastSeason} World Series (${new Date(M.lastDate+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}); ${M.lastSeason+1} will be added when Retrosheet publishes it.`;
-  setupSim();setupElo();setupTeam();setupSeason();setupMgr();setupPark();setupMap();setupPO();setupUp();
+  setupSim();setupElo();setupTeam();setupSeason();setupMgr();setupPark();setupMap();$('sprSel').onchange=drawSprS;$('sprYr').onchange=drawSprP;setupPO();setupUp();
   addEventListener('hashchange',route);route();
   addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(!$('vElo').hidden)drawElo();if(!$('vSim').hidden&&lastSim)drawHist(lastSim);if(!$('vUp').hidden)drawUpChart();if(!$('vPark').hidden){drawHfa();drawMap()}},150)});
 }
@@ -495,7 +498,48 @@ function routeSeason(p){
     $('sTbl').innerHTML=`<thead><tr><th>Date</th><th class="l">Opponent</th><th>Result</th><th>Win chance</th><th>Elo</th><th>Change</th></tr></thead><tbody>${rows.filter(g=>Math.floor(g[0]/1e4)===y).map(g=>{const opp=g[1],my=g[3],th=g[4],res=my>th?'W':my<th?'L':'T';
       return`<tr><td>${dstr(g[0]).slice(5).replace('-','/')}</td><td class="l">${g[5]?'<b>'+POL(g[5],y,nel)+'</b> ':''}${g[2]===0?'at ':'vs '}<a href="#season/${opp}/${y}">${esc(tname(opp,y))}</a>${g[2]===2?' (neutral)':''}</td><td class="${res==='W'?'w':res==='L'?'lo':''}">${res} ${my}–${th}</td><td>${pct(g[8])}</td><td>${Math.round(g[7])}</td><td>${fmt1(g[7]-g[6])}</td></tr>`}).join('')}</tbody>`}).catch(e=>{$('sTbl').innerHTML='<tbody><tr><td>Could not load the games.</td></tr></tbody>';console.error(e)});
   $('stNote').textContent=`Every ${nel?'Negro Leagues club':'major league team'} that played in ${y}, by Elo after its last game. Tap a team for its season.`;
+  drawSprS();
   $('stTbl').innerHTML=`<thead><tr><th>#</th><th class="l">Team</th><th>Lg</th><th>Record</th><th>Off</th><th>Prev</th><th>Elo</th><th class="l">Finish</th></tr></thead><tbody>${rk.map((x,i)=>`<tr data-id="${x.id}" class="${x.id===id?'sel':''}"><td>${i+1}</td><td class="l">${esc(x.nm)}</td><td>${lgS(x.lg)}</td><td>${rec(x)}</td><td>${fmt2(offR(x))}</td><td>${fmt2(defR(x))}</td><td>${Math.round(x.eloEnd)}</td><td class="l">${x.champ?'🏆 ':''}${esc(x.res)}</td></tr>`).join('')}</tbody>`;
+}
+
+/* ---------------- home run spray charts ---------------- */
+let HRD=null;const loadHR=()=>HRD||(HRD=J('hr.json'));
+function sprSvg(z,label){
+  // z: 7 zone counts + count with no zone. A fan from the left-field line (-45°) to the right-field line (+45°).
+  const W=520,H=330,cx=W/2,cy=H-18,R=290,n=z.slice(0,7).reduce((a,b)=>a+b,0),mx=Math.max(1,...z.slice(0,7));
+  const edges=[-45,-36,-20,-7,7,20,36,45],P=(a,r)=>[cx+r*Math.sin(a*Math.PI/180),cy-r*Math.cos(a*Math.PI/180)];
+  const ramp=v=>`color-mix(in srgb,var(--acc) ${Math.round(8+v*82)}%,var(--card))`;
+  let g=`<path d="M${cx} ${cy}L${P(-45,R)}A${R} ${R} 0 0 1 ${P(45,R)}Z" fill="color-mix(in srgb,var(--ink) 4%,var(--card))" stroke="var(--line)"/>`;
+  for(let i=0;i<7;i++){const a0=edges[i],a1=edges[i+1],r0=R*.42,v=z[i]/mx;
+    g+=`<path d="M${P(a0,r0)}L${P(a0,R)}A${R} ${R} 0 0 1 ${P(a1,R)}L${P(a1,r0)}A${r0} ${r0} 0 0 0 ${P(a0,r0)}Z" fill="${ramp(v)}" stroke="var(--card)" stroke-width="2"><title>${['Left-field line','Left field','Left-center','Center field','Right-center','Right field','Right-field line'][i]}: ${z[i]} (${n?Math.round(z[i]/n*100):0}%)</title></path>`;
+    const am=(a0+a1)/2,[tx,ty]=P(am,R*.74),dark=v>.55;
+    g+=`<text x="${tx}" y="${ty}" text-anchor="middle" class="n" style="${dark?'fill:#fff':''}">${z[i]}</text><text x="${tx}" y="${ty+14}" text-anchor="middle" class="p" style="${dark?'fill:#fff;opacity:.85':''}">${n?Math.round(z[i]/n*100)+'%':''}</text>`}
+  const r1=R*.42;g+=`<path d="M${cx} ${cy}L${P(-45,r1*.8)}M${cx} ${cy}L${P(45,r1*.8)}" stroke="var(--line)"/>`;
+  const d=r1*.62;g+=`<path d="M${cx} ${cy}L${P(45,d)}L${P(0,d*Math.SQRT2)}L${P(-45,d)}Z" fill="none" stroke="var(--line)" stroke-width="1.5"/>`;
+  g+=`<text x="${P(-45,R)[0]+4}" y="${P(-45,R)[1]-8}" class="p">LF</text><text x="${P(45,R)[0]-4}" y="${P(45,R)[1]-8}" text-anchor="end" class="p">RF</text>`;
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${g}</svg>`;
+}
+const sprNote=(z,tot,what)=>{const n=z.slice(0,7).reduce((a,b)=>a+b,0),all=n+z[7];
+  return n?`${n.toLocaleString()} of ${(tot??all).toLocaleString()} ${what} (${Math.round(n/Math.max(1,tot??all)*100)}%) have a field zone in Retrosheet's play-by-play; the chart shows those. Zones are the scorer's: line, left, left-center, center, right-center, right, line.`:`Retrosheet's play-by-play has no field zones for ${what}${all?` (${all} home runs found, none with a zone)`:''}.`};
+function drawSprS(){
+  const id=$('sTeam').value,y=+$('sYear').value,tok=sTok;
+  loadHR().then(d=>{if(tok!==sTok)return;const r=d.t[id+'|'+y],sel=$('sprSel');
+    if(!r){sel.innerHTML='<option>—</option>';sel.disabled=true;$('sprS').innerHTML='';$('sprSNote').textContent=isNel(SX[id+'|'+y]?.lg)?'No spray chart for Negro Leagues seasons: the play-by-play used here covers the major leagues only.':`Retrosheet has no play-by-play for ${y}${y<1908?' (it starts in 1908)':''}.`;return}
+    sel.disabled=false;const prev=sel.value;
+    sel.innerHTML=`<option value="hit">Hit by the team</option><option value="alw">Allowed by its pitchers</option><optgroup label="Hitters">${r[4].map((b,i)=>`<option value="${i}">${esc(b[0])} (${b[1].reduce((a,c)=>a+c,0)})</option>`).join('')}</optgroup>`;
+    if([...sel.options].some(o=>o.value===prev)&&sel.dataset.k===id+'|'+y)sel.value=prev;sel.dataset.k=id+'|'+y;
+    const v=sel.value,z=v==='hit'?r[0]:v==='alw'?r[1]:r[4][+v][1],tot=v==='hit'?r[2]:v==='alw'?r[3]:null;
+    $('sprS').innerHTML=sprSvg(z,'Home run spray chart');
+    $('sprSNote').textContent=sprNote(z,tot,v==='hit'?`home runs the team hit in ${y}`:v==='alw'?`home runs its pitchers allowed in ${y}`:`home runs ${r[4][+v][0]} hit for this team in ${y}`)+(tot!=null?' Season totals are official (Lahman).':'')}).catch(e=>{$('sprSNote').textContent='The spray chart could not be loaded.';console.error(e)});
+}
+function drawSprP(){
+  const k=PX[$('pSel').value];if(!k)return;
+  loadHR().then(d=>{const rows=d.p[k.id]||[],sel=$('sprYr'),prev=sel.value;
+    sel.innerHTML=`<option value="all">All seasons</option>${[...rows].reverse().map(r=>`<option value="${r[0]}">${r[0]}</option>`).join('')}`;
+    if(sel.dataset.k===k.id&&[...sel.options].some(o=>o.value===prev))sel.value=prev;sel.dataset.k=k.id;
+    const v=sel.value,use=v==='all'?rows:rows.filter(r=>r[0]===+v),z=[0,0,0,0,0,0,0,0];for(const r of use)for(let i=0;i<8;i++)z[i]+=r[i+1];
+    $('sprP').innerHTML=rows.length?sprSvg(z,'Home run spray chart at '+k.nm):'';
+    $('sprPNote').textContent=rows.length?sprNote(z,null,`home runs found here${v==='all'?'':' in '+v}`)+' Both teams, regular season.':'Retrosheet has no play-by-play for games at this park.'}).catch(e=>{$('sprPNote').textContent='The spray chart could not be loaded.';console.error(e)});
 }
 
 /* ---------------- managers ---------------- */
@@ -554,7 +598,7 @@ function routePark(p){
   const ties=k.g-k.w-k.l;
   $('pFacts').innerHTML=[[k.g.toLocaleString(),'Home games'],[`${k.w}–${k.l}${ties?'–'+ties:''}`,`Home record (${pct3((k.w+ties/2)/k.g)})`],[pp(k.edge),'Home edge over Elo'],[k.pf?k.pf.toFixed(2):'—','Run factor'],[k.teams.length,k.teams.length===1?'Home team':'Home teams'],[new Set(k.ys.map(y=>y[0])).size,'Seasons']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
   $('pTbl').innerHTML=`<thead><tr><th>Season</th><th class="l">Home team</th><th>Games</th><th>Home W–L</th><th>Runs per game</th><th>Run factor</th></tr></thead><tbody>${[...k.ys].reverse().map(y=>`<tr data-k="${y[1]}|${y[0]}"><td>${y[0]}</td><td class="l"><span class="sw" style="background:${TM[y[1]]?.c1||'#888'}"></span>${esc(tname(y[1],y[0]))}</td><td>${y[2]}</td><td>${y[3]}–${y[4]}</td><td>${y[5].toFixed(2)}</td><td>${y[6]===null?'—':y[6].toFixed(2)}</td></tr>`).join('')}</tbody>`;
-  drawParkList();drawHfa();drawHomeRoad();drawMap();
+  drawParkList();drawHfa();drawHomeRoad();drawMap();drawSprP();
 }
 function drawParkList(){
   const by=segv('pSort'),set=segv('pSet'),min=+$('pMin').value,cur=$('pSel').value;
