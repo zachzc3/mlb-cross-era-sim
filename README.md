@@ -13,6 +13,7 @@ Live: https://zachzc3.github.io/mlb-cross-era-sim/
 - **Team history** (`#team/HG`): all-time and postseason records, pennants, titles and every season with its record, runs, offense and run-prevention ratings, Elo and finish.
 - **Season** (`#season/NYY/1927`): every game with the pregame Elo win chance and the Elo change, plus that season's major league (or Negro Leagues) teams ranked by Elo.
 - **Managers** (`#managers/mackco01`): every major league and Negro Leagues manager with official record, pennants, titles, postseason record and Elo per season (the Elo their teams gained in the games they ran, per full season), season by season; a leaderboard ranked by wins, titles, Elo or win percentage. Season pages, team history and the tale of the tape name each team-season's managers.
+- **Ballparks** (`#parks/DEN02`): every park that hosted a major league or Negro Leagues home game, with its home record, home edge over Elo (home win share minus what Elo expected with no home field) and run factor (runs per game there ÷ the same teams' road games), season by season; a park leaderboard; home-field advantage by season since 1876; and each franchise's home and road records for any span. Season pages and the tale of the tape show each team-season's home park and home/road split.
 - **Postseason & World Series** (`#postseason`): every World Series (and the 1884–90 World's Series, the 1892 Championship Series and the Negro World Series), every pennant, champions ranked by Elo, and each franchise's postseason record.
 - **Upsets** (`#upsets`): the 100 biggest upsets by the winner's pregame Elo chance, by team, span or postseason only, and the share of games won by the Elo underdog each season.
 
@@ -25,6 +26,7 @@ Every league MLB counts as major, except the National Association (1871–75): t
 | Source | Used for | License |
 | --- | --- | --- |
 | [Retrosheet](https://www.retrosheet.org) game logs (`gl1871_2025.zip`: regular season and postseason, updated Dec 7, 2025) | Dates, teams, leagues, scores, parks and managers of every major league game, 1876–2025 | Free to use with the notice above ([terms](https://www.retrosheet.org/notice.txt)) |
+| Retrosheet ballpark codes (`ballparks.zip`, `ballparks.csv`) | Park names, other names, cities | Same as the game logs |
 | Retrosheet Negro Leagues game file (`negroleagues.zip`, `gameinfo.csv`) | Dates, teams and scores of Negro Leagues games (league and postseason games, not exhibitions), 1920–48 | Same |
 | [Lahman Baseball Database](https://sabr.org/lahman-database/), version 2025 (`Teams.csv`, `SeriesPost.csv`, `TeamsFranchises.csv`, `Managers.csv`, `People.csv`) | Franchise ids, team names by season, leagues, pennants, division titles, official records, postseason series, managers' records and names | CC BY-SA 3.0 (copyright SABR; Negro Leagues data from Seamheads) |
 
@@ -36,17 +38,19 @@ Elo and run ratings are computed here; no betting data is used. FiveThirtyEight'
 mkdir raw
 curl -L -o raw/gl1871_2025.zip https://www.retrosheet.org/gamelogs/gl1871_2025.zip
 curl -L -o raw/negroleagues.zip https://www.retrosheet.org/downloads/negroleagues.zip
+curl -L -o raw/ballparks.zip https://www.retrosheet.org/ballparks.zip
 # Lahman CSVs: download Teams.csv, SeriesPost.csv, TeamsFranchises.csv, Managers.csv and People.csv from https://sabr.org/lahman-database/ into raw/lahman/
-# unzip gl1871_2025.zip into raw/gl1871_2025/ and negroleagues.zip into raw/negroleagues/
+# unzip gl1871_2025.zip into raw/gl1871_2025/, negroleagues.zip into raw/negroleagues/ and ballparks.zip into raw/ballparks/
 python -I scripts/build.py raw .
 ```
 
-`scripts/build.py` writes `seasons.json` (every team-season), `teams/<franchise>.json` (every game of one franchise: date, opponent, home/away/neutral, score, postseason round, Elo before and after, pregame win chance), `champions.json`, `series.json` (every postseason series), `upsets.json` (each season's 100 biggest upsets and every postseason game), `teams.json`, `managers.json` (every manager's stints: franchise, season, official W–L, Elo over the games managed, pennant and title credit) and `meta.json`. `scripts/franchises.py` holds colours and league names. After changing any `.json` file, bump `DATA_V` near the top of `index.html`.
+`scripts/build.py` writes `seasons.json` (every team-season), `teams/<franchise>.json` (every game of one franchise: date, opponent, home/away/neutral, score, postseason round, Elo before and after, pregame win chance), `champions.json`, `series.json` (every postseason series), `upsets.json` (each season's 100 biggest upsets and every postseason game), `teams.json`, `parks.json` (every park: home record, home edge, run factor and each season's home team, games, record, runs and run factor), `hfa.json` (home win share, Elo expectation and runs by season), `managers.json` (every manager's stints: franchise, season, official W–L, Elo over the games managed, pennant and title credit) and `meta.json`. `scripts/franchises.py` holds colours and league names. After changing any `.json` file, bump `DATA_V` near the top of `index.html`.
 
 ## How the ratings are built
 
 - **Elo**: every NL team starts at 1500 in 1876, and each new major league starts its first clubs at 1500 (Negro Leagues in their own pool from 1920); a club joining an existing league starts at 1470. K = 4 with a margin-of-victory multiplier, 28 Elo of home field, and a third of the way back to 1500 each offseason. Seasons with fewer than 158 games per team get K × 158 / games (up to 4×), so a 60-game season moves ratings about as much as a full one. K, home field and that scaling were chosen by log loss over every game. Postseason games count. A home team playing fewer than five games at a park in a season (Tokyo, London, Monterrey…) is treated as neutral.
 - **Run ratings**: per league and season (all of MLB together from 1997, when interleague play began), a Poisson fit of runs = league average × home factor × offense × opponent's run prevention, with a 12-game prior at league average. Offense and run prevention are shown as runs per game better than an average team.
+- **Ballparks**: regular-season home games only, neutral sites left out. A team-season's home park is the park where it played most home games. Negro Leagues home games were often at rented or shared parks, so their home edge is rougher.
 - **Managers**: records are Lahman's official ones. Elo change and postseason record come from the manager named in Retrosheet's log of each game; for the Negro Leagues, which have no game-by-game manager, a season counts only when one manager ran the team all year. Pennants and titles go to the manager of the team's last game.
 - **Simulation**: each side's expected runs are the average scoring level of the two seasons × its offense × the other side's run prevention, with the home team scoring 1.6% more and the visitor 1.6% fewer (fitted). The Elo model splits the same total so that the Pythagorean formula (Pythagenpat exponent) gives the Elo win chance; Blend takes the geometric mean. Runs are drawn from a negative binomial with dispersion 4.3 (fitted to every game since 1950); ties go to extra innings one inning at a time. Series are played 2–3–2 or 2–2–1.
 
@@ -55,7 +59,7 @@ python -I scripts/build.py raw .
 ## Next steps
 
 1. **Managerial trees**: who played for or coached under whom, from Wikipedia.
-2. **Ballparks and home-field advantage**: parks by season from the game logs' park ids and Retrosheet's park file, home win share and run factor by park and era, park-adjusted run ratings, a ballpark map.
+2. **More on ballparks**: park-adjusted run ratings (so the simulator stops rewarding Coors Field hitters), using the home park's run factor in simulated home games, and a ballpark map (coordinates from Wikipedia, CC BY-SA).
 3. **Draft**: every pick from Wikipedia's yearly MLB draft articles (1965 on).
 4. **Rivalries**: head-to-head records, streaks and upsets for Yankees–Red Sox, Dodgers–Giants, Cubs–Cardinals and the rest.
 5. **Players**: team-season leaders and star power from Lahman's batting and pitching tables, and starting pitchers from the game logs, so a simulated game could use the probable starters.

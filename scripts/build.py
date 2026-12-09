@@ -4,6 +4,7 @@ python -I scripts/build.py raw .
 
 raw/gl1871_2025/*.txt         Retrosheet game logs (regular season gl1876-gl2025, postseason glwc/gldv/gllc/glws)
 raw/negroleagues/gameinfo.csv Retrosheet Negro Leagues game file
+raw/ballparks/ballparks.csv   Retrosheet ballpark codes
 raw/lahman/Teams.csv, SeriesPost.csv, TeamsFranchises.csv, Managers.csv, People.csv   Lahman Baseball Database 2025 (CC BY-SA 3.0)
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet.
@@ -379,9 +380,86 @@ def main(raw, out):
     w('upsets.json', ulist)
     w('teams.json', sorted(teams.values(), key=lambda e: (not e['active'], e['nm'])))
     w('meta.json', meta)
+    parks(raw, games, seasons, w)
     managers(raw, out, games, lteams, tid_map, ts, seasons, w)
     print(f"{len(games)} games, {len(seasons)} team-seasons, {len(champs)} champions/pennants, {len(ulist)} upset rows, through {meta['lastDate']}")
     return games
+
+
+def parks(raw, games, seasons, w):
+    """parks.json (every park with regular-season home games: home record, home edge over Elo, run factor),
+    home/road records on each team-season, and home-field advantage by season in meta-like hfa.json.
+    Neutral-site games are left out. Home edge = home win share minus the share Elo expected with no home field.
+    Run factor = runs per game at the park / runs per game in the same team-seasons' road games."""
+    info = {r['PARKID']: r for r in csv.DictReader(open(os.path.join(raw, 'ballparks', 'ballparks.csv'), encoding='latin1'))}
+    srow = {(r['id'], r['s']): r for r in seasons}
+    road = defaultdict(lambda: [0, 0])                      # (team, season) -> [games, runs] on the road
+    hp = defaultdict(lambda: dict(g=0, w=0, l=0, e=0.0, r=0))  # (park, team, season)
+    hfa = defaultdict(lambda: dict(g=0, hw=0.0, e=0.0, hr=0, ar=0))  # (pool, season)
+    for g in games:
+        if g['po'] or g['neutral']:
+            continue
+        s, t = g['season'], g['home']
+        for side, team in (('home', t), ('away', g['away'])):
+            r = srow[(team, s)]
+            won = (g['hs'] > g['as_']) if side == 'home' else (g['as_'] > g['hs'])
+            lost = (g['hs'] < g['as_']) if side == 'home' else (g['as_'] < g['hs'])
+            k = ('hw', 'hl') if side == 'home' else ('aw', 'al')
+            r[k[0]] = r.get(k[0], 0) + int(won)
+            r[k[1]] = r.get(k[1], 0) + int(lost)
+        rd_ = road[(g['away'], s)]
+        rd_[0] += 1
+        rd_[1] += g['hs'] + g['as_']
+        p0 = 1 / (1 + 10 ** (-(g['hpre'] - g['apre']) / 400))   # Elo chance with no home field
+        x = hp[(g['park'], t, s)]
+        x['g'] += 1
+        x['w'] += int(g['hs'] > g['as_'])
+        x['l'] += int(g['hs'] < g['as_'])
+        x['e'] += p0
+        x['r'] += g['hs'] + g['as_']
+        h = hfa[(pool(g['hlg']), s)]
+        h['g'] += 1
+        h['hw'] += 1 if g['hs'] > g['as_'] else .5 if g['hs'] == g['as_'] else 0
+        h['e'] += p0
+        h['hr'] += g['hs']
+        h['ar'] += g['as_']
+    pk = defaultdict(lambda: dict(g=0, w=0, l=0, e=0.0, r=0, exp_r=0.0, ys=[], teams=Counter(), yrs=defaultdict(set)))
+    main_park = {}
+    for (park, t, s), x in sorted(hp.items(), key=lambda kv: (kv[0][2], kv[0][0])):
+        rg = road[(t, s)]
+        rr_ = rg[1] / rg[0] if rg[0] else None
+        P = pk[park]
+        P['g'] += x['g']
+        P['w'] += x['w']
+        P['l'] += x['l']
+        P['e'] += x['e']
+        if rr_:
+            P['r'] += x['r']
+            P['exp_r'] += x['g'] * rr_
+        P['teams'][t] += x['g']
+        P['yrs'][t].add(s)
+        P['ys'].append([s, t, x['g'], x['w'], x['l'], round(x['r'] / x['g'], 2), round(x['r'] / x['g'] / rr_, 3) if rr_ else None])
+        if x['g'] > main_park.get((t, s), (None, 0))[1]:
+            main_park[(t, s)] = (park, x['g'])
+    for (t, s), (park, _) in main_park.items():
+        srow[(t, s)]['pk'] = park
+    plist = []
+    for park, P in pk.items():
+        i = info[park]
+        nm = [n.strip() for n in i['NAME'].split(';') if n.strip()]
+        aka = [n.strip() for n in i['AKA'].split(';') if n.strip()]
+        nel = all(pool(srow[(y[1], y[0])]['lg']) == 'nel' for y in P['ys'])
+        nm = nm or aka[:1] or [f"{i['CITY'].strip()} park ({park})"]
+        plist.append(dict(id=park, nm=nm[0], aka=[n for n in nm[1:] + aka if n != nm[0]], city=i['CITY'].strip(), st=i['STATE'].strip(), nel=int(nel),
+                          s0=min(y[0] for y in P['ys']), s1=max(y[0] for y in P['ys']), g=P['g'], w=P['w'], l=P['l'],
+                          edge=round((P['w'] + (P['g'] - P['w'] - P['l']) / 2 - P['e']) / P['g'], 4),
+                          pf=round(P['r'] / P['exp_r'], 3) if P['exp_r'] else None,
+                          teams=[[t, min(P['yrs'][t]), max(P['yrs'][t]), n] for t, n in P['teams'].most_common()], ys=P['ys']))
+    plist.sort(key=lambda p: -p['g'])
+    w('parks.json', plist)
+    w('hfa.json', {p_: {s: [h['g'], round(h['hw'], 1), round(h['e'], 1), h['hr'], h['ar']] for (pp, s), h in sorted(hfa.items()) if pp == p_}
+                   for p_ in ('mlb', 'nel')})
+    print(f'{len(plist)} parks')
 
 
 def managers(raw, out, games, lteams, tid_map, ts, seasons, w):
