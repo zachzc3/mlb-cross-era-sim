@@ -59,19 +59,59 @@ SB, G = 0.25, 1.5
 NEAR = (40.0, 100.0)
 KEEP, ADOPT, INM, PM = 0.6, 0.5, 0.3, 1e6
 # Settings were checked (not fitted) against the leaders of 74 counties where the New York Times' 2014 Facebook map, Matt
-# Sorenson's follower map and Vivid Seats' county map agree; those maps are not inputs. 67 match; the misses are the
-# smaller club of a shared market (Queens for the Mets, Orange County for the Angels), Des Moines, Boise, Anchorage,
-# New Orleans and Fresno.
+# Sorenson's follower map and Vivid Seats' county map agree; those maps are not inputs. 69 match; the misses are the
+# smaller club of a shared market (Queens for the Mets, Orange County for the Angels), Davenport, New Orleans and
+# Fresno. Before TV territories and Triple-A clubs were added 67 matched (Des Moines, Boise and Anchorage were missed).
 SUPER, SUPER0 = 1.6, 1977   # the Braves (TBS) and Cubs (WGN) on national cable superstations from 1977: a wider region
 RADIO = (1.6, 1926, 1957)   # the Cardinals on KMOX's clear-channel signal and their radio network, the westernmost and
                             # southernmost club until the Dodgers and Giants moved west: a wider region in those seasons
+# Home television territories (the regional-network areas where a club's games are blacked out on MLB.TV), by state with a
+# few states split by area; from Wikipedia's "Major League Baseball blackout policy" and the Commons map "MLB Blackout
+# Areas.svg" (CC BY-SA), coded by hand. Inside its territory a club's local reach is TVD times longer, ignores state lines
+# and never falls below TVF of its home strength (Alaska and Hawaii). Used today and for seasons from TV0 (regional
+# cable), with today's territories.
+TVD, TVF, TV0 = 2.5, 0.04, 1985
+TVT = {'SEA': 'WA OR ID MT AK', 'COL': 'CO WY UT NM MT NE:w KS:w SD:w', 'ARI': 'AZ NM UT NV:s',
+       'LAD': 'CA:s NV:s HI', 'ANA': 'CA:s NV:s HI', 'SDP': 'CA:sd NV:s HI', 'SFG': 'CA:n NV HI', 'OAK': 'CA:n NV HI',
+       'TEX': 'TX OK AR LA NM:e', 'HOU': 'TX OK AR LA NM:e', 'KCR': 'MO:w KS NE OK AR IA',
+       'STL': 'MO IL:s AR IA KY:w TN:w IN:sw OK MS:n', 'CHC': 'IL:n IN:n IA', 'CHW': 'IL:n IN:n IA',
+       'MIL': 'WI IA MI:up', 'MIN': 'MN IA ND SD WI:w', 'DET': 'MI OH:nw', 'CLE': 'OH PA:nw',
+       'CIN': 'OH:sw KY IN:se WV TN:e', 'PIT': 'PA:w WV OH:e MD:w NY:sw', 'ATL': 'GA AL SC NC TN MS FL:n',
+       'FLA': 'FL', 'TBD': 'FL', 'WSN': 'MD DC VA DE PA:sc WV:e NC', 'BAL': 'MD DC VA DE PA:sc WV:e NC',
+       'PHI': 'PA:e NJ:s DE', 'NYY': 'NY NJ:n CT:sw PA:ne', 'NYM': 'NY NJ:n CT:sw PA:ne', 'BOS': 'MA RI NH VT ME CT'}
+TVA = {'w': lambda la, lo: lo < -100, 's': lambda la, lo: la < 37.0, 'sd': lambda la, lo: la < 33.5,
+       'n': lambda la, lo: la >= 35.8, 'e': lambda la, lo: lo > -104,
+       'up': lambda la, lo: (la > 45.5) & (lo < -84)}
+TVS = {('MO', 'w'): lambda la, lo: lo < -91.5, ('IL', 's'): lambda la, lo: la < 40.0, ('IL', 'n'): lambda la, lo: la >= 40.0,
+       ('KY', 'w'): lambda la, lo: lo < -86.0, ('TN', 'w'): lambda la, lo: lo < -87.5, ('TN', 'e'): lambda la, lo: lo > -85.5,
+       ('IN', 'sw'): lambda la, lo: (lo < -86.5) & (la < 39.5), ('IN', 'n'): lambda la, lo: la > 40.5,
+       ('IN', 'se'): lambda la, lo: (lo > -86.0) & (la < 39.8), ('MS', 'n'): lambda la, lo: la > 33.5,
+       ('OH', 'nw'): lambda la, lo: (la > 40.8) & (lo < -83.0), ('OH', 'sw'): lambda la, lo: (la < 40.0) & (lo < -83.0),
+       ('OH', 'e'): lambda la, lo: lo > -81.5, ('PA', 'nw'): lambda la, lo: (la > 41.3) & (lo < -79.0),
+       ('PA', 'w'): lambda la, lo: lo < -79.0, ('PA', 'e'): lambda la, lo: lo > -76.5,
+       ('PA', 'sc'): lambda la, lo: (lo > -78.5) & (lo < -76.0) & (la < 40.5), ('PA', 'ne'): lambda la, lo: (la > 41.0) & (lo > -76.5),
+       ('MD', 'w'): lambda la, lo: lo < -78.0, ('NY', 'sw'): lambda la, lo: (lo < -78.5) & (la < 42.6),
+       ('WV', 'e'): lambda la, lo: lo > -78.5, ('NJ', 'n'): lambda la, lo: la > 40.3, ('NJ', 's'): lambda la, lo: la <= 40.3,
+       ('CT', 'sw'): lambda la, lo: lo < -72.8, ('FL', 'n'): lambda la, lo: (la > 29.8) & (lo < -82.0),
+       ('WI', 'w'): lambda la, lo: lo < -90.5}
+# Triple-A affiliates (Wikipedia's International League and Pacific Coast League articles): a club's local pull gets AAW of
+# its home strength around its top farm club's park, fading by AAR miles. Today and seasons from AA0 (the 2021 alignment).
+AAW, AAR, AA0 = 0.3, 70.0, 2021
+AAA = {'TOR': (42.883, -78.867), 'CHW': (35.228, -80.849), 'TBD': (35.992, -78.904), 'FLA': (30.325, -81.643),
+       'PHI': (40.626, -75.453), 'BAL': (36.843, -76.279), 'WSN': (43.158, -77.620), 'NYY': (41.360, -75.684),
+       'NYM': (43.079, -76.165), 'BOS': (42.257, -71.800), 'CLE': (39.969, -83.011), 'ATL': (34.041, -83.992),
+       'PIT': (39.765, -86.168), 'CHC': (41.580, -93.616), 'CIN': (38.256, -85.745), 'STL': (35.143, -90.049),
+       'MIL': (36.173, -86.785), 'KCR': (41.151, -96.107), 'MIN': (44.950, -93.085), 'DET': (41.648, -83.539),
+       'COL': (35.070, -106.629), 'SDP': (31.790, -106.423), 'LAD': (35.465, -97.508), 'TEX': (30.527, -97.631),
+       'HOU': (29.623, -95.647), 'OAK': (36.152, -115.329), 'ARI': (39.528, -119.809), 'SFG': (38.580, -121.514),
+       'ANA': (40.741, -111.893), 'SEA': (47.238, -122.498)}
 FIRST = 1901
 HL = 25.0                   # legacy halves every HL seasons: baseball fandom is passed down
 WM, WL, WR, WC = 1.5, 1.5, 0.6, 1.0
 GLOB = (1920, 2010, 0.04, 0.20)   # base national share: GLOB[2] by GLOB[0] (before radio) to GLOB[3] by GLOB[1]
 LR = 0.06
 for _k in ('SUPER', 'D', 'K', 'OUT', 'OUTC', 'FLOOR', 'HC', 'DH', 'D2', 'R2', 'K2', 'LAM0', 'LAM1', 'LAMH', 'SB', 'G', 'KEEP',
-           'ADOPT', 'INM', 'PM', 'HL', 'WM', 'WL', 'WR', 'WC', 'LR', 'FIRST'):
+           'ADOPT', 'INM', 'PM', 'HL', 'WM', 'WL', 'WR', 'WC', 'LR', 'FIRST', 'TVD', 'TVF', 'AAW', 'AAR'):
     if os.environ.get('FM_' + _k): globals()[_k] = float(os.environ['FM_' + _k])   # FM_<name>=value, for tuning
 FIRST = int(FIRST)
 CANST = ('ON', 'ONT', 'QUE', 'QC')
@@ -146,6 +186,16 @@ TB = B.sum(1)
 STATE_ROWS = [np.where(S0 == s)[0] for s in range(51)]
 STPOP = np.array([POP[r].sum() for r in STATE_ROWS])
 
+def tv_mask(tid):
+    m = np.zeros(NC, bool)
+    for tok in TVT.get(tid, '').split():
+        st, _, part = tok.partition(':')
+        g = CST == st
+        if part: g &= np.asarray((TVS.get((st, part)) or TVA[part])(LAT, LON), bool)
+        m |= g
+    return m
+TVM = {k: tv_mask(k) for k in TVT}
+
 def model(teams, size, lam, super_on, y=None):
     """fans per resident, every county and Canadian region x club"""
     n = len(teams); F = np.zeros((NC, n)); avg = 1 / n
@@ -156,7 +206,14 @@ def model(teams, size, lam, super_on, y=None):
         f = np.where(cross, OUTC, np.where((CST == t['st']) | tcan, 1.0, OUT + (1 - OUT) * near))
         dl = D * max(1.0, (size[i] / avg) ** SB) * (SUPER if super_on and t['id'] in ('ATL', 'CHC') else 1)
         if y and t['id'] == 'STL' and RADIO[1] <= y <= RADIO[2]: dl *= RADIO[0]
-        row = f / (1 + (d / dl) ** K); rowh = f / (1 + (np.maximum(5.0, d0) / DH) ** 3)
+        if (y is None or y >= TV0) and t['id'] in TVM:
+            m = TVM[t['id']]; f = np.where(m, 1.0, f); dlv = np.where(m, dl * TVD, dl)
+        else: dlv = dl
+        row = f / (1 + (d / dlv) ** K)
+        if dlv is not dl: row = np.where(m, np.maximum(row, TVF), row)
+        if (y is None or y >= AA0) and t['id'] in AAA:
+            row = row + AAW / (1 + (np.maximum(FLOOR, miles(LAT, LON, *AAA[t['id']])) / AAR) ** 3)
+        rowh = f / (1 + (np.maximum(5.0, d0) / DH) ** 3)
         d2 = D2 * R2 ** min(1.0, max(0.0, (lam[i] - LAM0) / (LAM1 - LAM0)))
         row2 = np.where(cross, OUTC, 1.0) / (1 + (d / d2) ** K2)
         loc = (1 - HC) * row / (row * POP).sum() + HC * rowh / (rowh * POP).sum()
