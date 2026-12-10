@@ -82,6 +82,43 @@ def load(raw, by_retro):
     return games
 
 
+def early_series(games, by_fid):
+    """Postseason games before 1903 (1884-90 World's Series, 1892 Championship Series) from scripts/early_series.json
+    (transcribed from Wikipedia, CC BY-SA). A game in a team's own city is a home game at its main park that season;
+    the many games on the road show are neutral."""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'early_series.json')
+    if not os.path.exists(f):
+        return []
+    main_park = Counter((g['season'], g['home'], g['park']) for g in games if not g['po'])
+    best = {}
+    for (y, t, pk), n in main_park.items():
+        if n > best.get((y, t), ('', 0))[1]:
+            best[(y, t)] = (pk, n)
+    # manager of each club at season's end (Lahman), as a Retrosheet id like the game logs carry
+    raw = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'raw', 'lahman')
+    retro = {r['playerID']: r['retroID'] for r in csv.DictReader(open(os.path.join(raw, 'People.csv'), encoding='utf-8-sig'))}
+    mgr = {}
+    for r in sorted(csv.DictReader(open(os.path.join(raw, 'Managers.csv'), encoding='utf-8-sig')), key=lambda r: int(r['inseason'])):
+        mgr[(int(r['yearID']), r['teamID'])] = retro.get(r['playerID'], '')
+    out = []
+    for y, gs in json.load(open(f, encoding='utf8'))['games'].items():
+        y = int(y)
+        for i, (d, t1, r1, t2, r2, city) in enumerate(gs):
+            L1, L2 = by_fid[(t1, y)], by_fid[(t2, y)]
+            home = [t for t, L in ((t1, L1), (t2, L2)) if L['name'].startswith(city)]
+            if home:
+                h, a = (t1, t2) if home[0] == t1 else (t2, t1)
+                hs, as_ = (r1, r2) if h == t1 else (r2, r1)
+                neutral, park = 0, best[(y, h)][0]
+            else:
+                h, a, hs, as_, neutral, park = t1, t2, r1, r2, 1, ''
+            out.append(dict(season=y, date=str(d), n=str(i), home=h, away=a, hlg=by_fid[(h, y)]['lgID'],
+                            alg=by_fid[(a, y)]['lgID'], hs=hs, as_=as_, park=park, po='l' if y == 1892 else 's',
+                            neutral=neutral, hm=mgr.get((y, by_fid[(h, y)]['teamID']), ''), am=mgr.get((y, by_fid[(a, y)]['teamID']), '')))
+    print(f'{len(out)} pre-1903 postseason games added')
+    return out
+
+
 def pool(lg):
     return 'mlb' if lg in MLB_LEAGUES else 'nel'
 
@@ -230,6 +267,8 @@ def main(raw, out):
     by_retro = {(int(r['yearID']), r['teamIDretro']): r for r in lteams}
     by_fid = {(r['franchID'], int(r['yearID'])): r for r in lteams}
     games = load(raw, by_retro)
+    games += early_series(games, by_fid)
+    games.sort(key=lambda g: (g['date'], g['n'], g['home']))
     ks = k_scale(games)
     run_elo(games, ks=ks)
     team_pf = park_factors(games)

@@ -30,6 +30,7 @@ Every league MLB counts as major, except the National Association (1871–75): t
 | [Retrosheet](https://www.retrosheet.org) game logs (`gl1871_2025.zip`: regular season and postseason, updated Dec 7, 2025) | Dates, teams, leagues, scores, parks and managers of every major league game, 1876–2025 | Free to use with the notice above ([terms](https://www.retrosheet.org/notice.txt)) |
 | Retrosheet play-by-play (`events/<year>eve.zip`, 1908–2025, regular season) | Field zone of each home run (the scorer's location code, e.g. `HR/F7LD`), batter, teams and park | Same as the game logs |
 | [KnowRivalry](https://knowrivalry.com/league/mlb/) fan survey (Tyler & Cobbs; team pages saved Dec 2026) | Rivalry points each MLB fan base gives its rivals | CC BY-SA |
+| Wikipedia articles on the 1884–1890 World's Series and the 1892 World Series (Boston–Cleveland), transcribed into `scripts/early_series.json` with the revision used | Date, teams, score and city of each of the 63 postseason games before 1903 (Retrosheet's game logs start postseason play in 1903); results match Lahman's series records | CC BY-SA |
 | Retrosheet ballpark codes (`ballparks.zip`, `ballparks.csv`) | Park names, other names, cities | Same as the game logs |
 | Wikipedia (API, `prop=coordinates`) | Park coordinates (city coordinates where a park has no article with coordinates) | CC BY-SA |
 | [us-atlas](https://github.com/topojson/us-atlas) 3.0.1 and [world-atlas](https://github.com/topojson/world-atlas) 2.0.2, loaded from jsDelivr | Map outlines | ISC; US Census and Natural Earth data, public domain |
@@ -74,7 +75,7 @@ python -I scripts/geo.py . raw/wiki
 1. **Managerial trees**: who played for or coached under whom, from Wikipedia.
 2. **More on ballparks**: a choice of any historic park for a neutral-site game, and exact coordinates for the ~40 old parks now placed at their city.
 3. **Draft**: every pick from Wikipedia's yearly MLB draft articles (1965 on).
-4. **More on rivalries**: the 1880s World's Series games (only series results are in the game logs), and the two teams' Elo side by side on the rivalry page.
+4. **More on rivalries**: the two teams' Elo side by side on the rivalry page.
 5. **Players**: team-season leaders and star power from Lahman's batting and pitching tables, and starting pitchers from the game logs, so a simulated game could use the probable starters.
 6. **Schedules**: strength of schedule from opponents' Elo; divisional standings by season.
 7. **Team twins**: the most similar team-seasons from other eras.

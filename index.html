@@ -96,7 +96,7 @@ footer{color:var(--mute);font-size:13px}
 .spr{max-width:560px;margin:10px auto 0}.spr svg{width:100%;height:auto;display:block}.spr text{font-size:12px;fill:var(--ink)}.spr .n{font-weight:700;font-size:15px}.spr .p{fill:var(--mute);font-size:11px}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V='20261209h';</script>
+const DATA_V='20261209i';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
@@ -279,7 +279,7 @@ function seg(id,fn){const el=$(id);el.addEventListener('click',e=>{const b=e.tar
 const segv=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
 function setSeg(id,v){for(const x of $(id).children)x.setAttribute('aria-pressed',x.dataset.v===v)}
 function rangeOptions(a,b,from,to){const ys=[];for(let y=M.firstSeason;y<=M.lastSeason;y++)ys.push(y);for(const s of [a,b])s.innerHTML=ys.map(y=>`<option>${y}</option>`).join('');a.value=from;b.value=to}
-const POL=(po,y,nel)=>({w:y>=2020?'Wild Card Series':'Wild Card Game',d:y===1981?'Division series':'Division Series',l:nel?'League playoff':y>=1969?'LCS':'Playoff',s:nel?'Negro World Series':'World Series'}[po]);
+const POL=(po,y,nel)=>({w:y>=2020?'Wild Card Series':'Wild Card Game',d:y===1981?'Division series':'Division Series',l:nel?'League playoff':y===1892?'Championship Series':y>=1969?'LCS':'Playoff',s:nel?'Negro World Series':y<1903?"World's Series":'World Series'}[po]);
 
 /* ---------------- routing ---------------- */
 const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',managers:'vMgr',hitters:'vHit',rivals:'vRiv',parks:'vPark',postseason:'vPO',upsets:'vUp'};
