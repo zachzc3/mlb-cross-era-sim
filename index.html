@@ -97,7 +97,7 @@ footer{color:var(--mute);font-size:13px}
 .spr{max-width:560px;margin:10px auto 0}.spr svg{width:100%;height:auto;display:block}.spr text{font-size:12px;fill:var(--ink)}.spr .n{font-weight:700;font-size:15px}.spr .p{fill:var(--mute);font-size:11px}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V='20261209k';</script>
+const DATA_V='20261210a';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
@@ -209,6 +209,7 @@ const DATA_V='20261209k';</script>
 
 <main class="band" style="padding-top:0" id="vFans" hidden><div class="wrap">
 <div class="card" style="margin-top:16px"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end"><h2 style="margin:0" id="fmH">Fan map</h2><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end"><div><label>Show</label><div class="seg" id="fmV"><button data-v="lead" aria-pressed="true">Who leads each county</button><button data-v="team" aria-pressed="false">One team’s fans</button></div></div><div class="sm" style="flex:0 0 220px"><label for="fmT">Team</label><select id="fmT"></select></div><label style="display:flex;gap:6px;align-items:center;margin:0 0 8px;text-transform:none;letter-spacing:0"><input type="checkbox" id="fmFade" checked> Fade close races</label></div></div>
+<div style="display:flex;gap:10px;align-items:center;margin-top:12px"><button id="fmPlay" style="flex:0 0 auto">▶ Play</button><label for="fmYr" style="margin:0">Season</label><input type="range" id="fmYr" min="1901" max="2026" step="1" value="2026" style="flex:1"><b id="fmYl" style="min-width:3.2em">Today</b></div>
 <p class="note" id="fmNote" style="margin:10px 0 8px">Loading the county map…</p>
 <div class="fig" id="fmFig" style="height:auto;position:relative"><div class="fmzc"><button id="fmZin" aria-label="Zoom in">+</button><button id="fmZout" aria-label="Zoom out">−</button><button id="fmZ0" aria-label="Reset zoom" hidden>Reset</button></div><svg id="fmSvg" role="img" aria-label="Map of the United States by county, colored by the MLB club estimated to have the most fans" style="display:block;width:100%"></svg><div class="tip" id="fmTip" hidden></div></div></div>
 <div class="card" style="margin-top:20px"><h2>Every club’s fan base</h2><div class="scroll" style="max-height:560px;overflow-y:auto"><table class="click" id="fmTbl"></table></div><p class="note" id="fmAbout" style="margin-top:10px"></p></div>
@@ -726,57 +727,85 @@ function drawRivList(riv,a,b){
 
 
 /* ---------------- fan map: a model, not a survey (scripts/build_fanmap.py) ----------------
-   fanmap.json teams: [id, name, color, popularity x100, share of US fans %, counties led, people in counties led, national %,
-   Wikipedia views a year, median crowd, October points, park lat, park lon]; c {fips: [population, [[team index, share %]...]]} */
-let FMP=null,FMD=null,FMG=null,fmFade=true;
+   fanmap.json (today) teams: [id, name, color, popularity x100, share of US fans %, counties led, people in counties led,
+   national %, Wikipedia views a year, median crowd, October points, park lat, park lon]; c {fips: [population, [[team, share %]...]]}.
+   fanhist.json (season by season): f (county order), y {season: {t: [[id, share %, led, people, national %, lat, lon]], l: leader + margin per county}} */
+let FMP=null,FMD=null,FMG=null,FMH=null,FMHP=null,fmFade=true,fmTeam=null,fmYear=null,fmPlayT=0,fmBase=null;
 // team colours picked so that neighbours differ (Reds and Cardinals, Rays and Marlins, Guardians and Tigers...)
 const FMC={NYY:'#0c2340',NYM:'#ff5910',BOS:'#bd3039',PHI:'#e81828',PIT:'#fdb827',BAL:'#df4601',WSN:'#ab0003',CLE:'#00385d',DET:'#fa4616',CIN:'#27251f',STL:'#c41e3a',CHC:'#2456b8',CHW:'#9aa5ab',KCR:'#7ab2dd',MIL:'#ffc52f',MIN:'#002b5c',ATL:'#13274f',HOU:'#eb6e1f',TEX:'#003278',ARI:'#c9b37e',COL:'#33006f',LAD:'#4a90d9',ANA:'#ba0021',SDP:'#2f241d',SFG:'#fd5a1e',OAK:'#003831',SEA:'#005c5c',TOR:'#1e88e5',FLA:'#ef3340',TBD:'#8fbce6'};
-const fmCol=t=>FMC[t[0]]||t[2]||'#888';
+const fmColId=id=>FMC[id]||TM[id]?.c1||'#888',fmCol=t=>fmColId(t[0]);
 function loadFans(){if(!FMP)FMP=Promise.all([J('fanmap.json'),J('counties.json'),window.d3?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js'),window.topojson?0:loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js')])
   .then(([d,us])=>{FMD=d;FMG={c:topojson.feature(us,us.objects.counties).features.filter(f=>d.c[f.id]),st:topojson.mesh(us,us.objects.states,(a,b)=>a!==b),nat:topojson.feature(us,us.objects.states)};
-    $('fmT').innerHTML=d.teams.map(t=>[t[1],t[0]]).sort().map(([n,id])=>`<option value="${id}">${esc(n)}</option>`).join('')})
+    const m=d.meta,yr=$('fmYr');yr.min=m.first;yr.max=m.last+1;yr.value=m.last+1;
+    $('fmT').innerHTML=Object.values(TM).filter(t=>!t.nel&&t.last>=m.first).map(t=>[t.nm+(t.active?'':` (${Math.max(t.first,m.first)}–${t.last})`),t.id,t.active]).sort((a,b)=>b[2]-a[2]||a[0].localeCompare(b[0])).map(([n,id])=>`<option value="${id}">${esc(n)}</option>`).join('')})
   .catch(e=>{FMP=null;$('fmNote').textContent='The fan map could not load. Reload the page to try again.';throw e});return FMP}
+const loadFanHist=()=>FMHP||(FMHP=J('fanhist.json').then(h=>{FMH=h;h.ix=new Map(h.f.map((f,i)=>[f,i]));return h}).catch(e=>{FMHP=null;throw e}));
+const fmHash=(y,t)=>'fans'+(y?'/'+y:'')+(t?'/'+t:'');
 function setupFans(){
-  seg('fmV',v=>go(v==='lead'?'fans':'fans/'+($('fmT').value||'NYY')));
-  $('fmT').onchange=()=>go('fans/'+$('fmT').value);
+  seg('fmV',v=>go(fmHash(fmYear,v==='lead'?null:($('fmT').value||'NYY'))));
+  $('fmT').onchange=()=>go(fmHash(fmYear,$('fmT').value));
   $('fmFade').onchange=()=>{fmFade=$('fmFade').checked;drawFans()};
-  $('fmTbl').onclick=e=>{const tr=e.target.closest('tr[data-t]');if(tr){go('fans/'+tr.dataset.t);$('fmFig').scrollIntoView({behavior:'smooth',block:'center'})}};
+  $('fmYr').oninput=()=>{fmStop();const y=+$('fmYr').value;fmYear=y>FMD.meta.last?null:y;$('fmYl').textContent=fmYear||'Today';drawFans()};
+  $('fmYr').onchange=()=>{history.replaceState(null,'','#'+fmHash(fmYear,fmTeam))};
+  $('fmPlay').onclick=()=>{if(fmPlayT){fmStop();return}const m=FMD.meta;let y=fmYear&&fmYear<m.last?fmYear:m.first;$('fmPlay').textContent='❚❚ Pause';
+    const step=()=>{fmYear=y;$('fmYr').value=y;$('fmYl').textContent=y;drawFans();if(y>=m.last){fmStop();history.replaceState(null,'','#'+fmHash(fmYear,fmTeam));return}y++};
+    loadFanHist().then(()=>{step();fmPlayT=setInterval(step,450)})};
+  $('fmTbl').onclick=e=>{const tr=e.target.closest('tr[data-t]');if(tr){go(fmHash(fmYear,tr.dataset.t));$('fmFig').scrollIntoView({behavior:'smooth',block:'center'})}};
 }
-let fmTeam=null;
-function routeFans(p){fmTeam=p[0]||null;loadFans().then(drawFans).catch(e=>console.error(e))}
+function fmStop(){clearInterval(fmPlayT);fmPlayT=0;$('fmPlay').textContent='▶ Play'}
+function routeFans(p){let y=null,t=null;for(const x of p){if(/^\d{4}$/.test(x))y=+x;else if(x)t=x}
+  fmStop();
+  loadFans().then(()=>{const m=FMD.meta;fmYear=y&&y>=m.first&&y<=m.last?y:null;fmTeam=t&&TM[t]?t:null;$('fmYr').value=fmYear||m.last+1;$('fmYl').textContent=fmYear||'Today';
+    return fmYear?loadFanHist():null}).then(drawFans).catch(e=>console.error(e))}
 function fmTipAt(x,y,html){const tip=$('fmTip'),fig=$('fmFig');tip.innerHTML=html;tip.hidden=false;const W=fig.clientWidth,tw=tip.offsetWidth,th=tip.offsetHeight;tip.style.left=Math.max(4,Math.min(W-tw-4,x+12))+'px';tip.style.top=(y-th-12<0?y+14:y-th-12)+'px'}
-function drawFans(){
-  if(!FMD||!FMG||$('vFans').hidden)return;const D=FMD,T=D.teams,ti=new Map(T.map((t,i)=>[t[0],i]));
-  const team=fmTeam&&ti.has(fmTeam)?fmTeam:null,v=team?'team':'lead',me=team?ti.get(team):-1,mt=T[me];
-  for(const b of $('fmV').children)b.setAttribute('aria-pressed',b.dataset.v===v);if(team)$('fmT').value=team;$('fmFade').parentElement.style.display=v==='lead'?'flex':'none';
-  if(team)document.documentElement.style.setProperty('--a',fmCol(mt));
-  const svg=$('fmSvg'),W=svg.clientWidth||900,H=Math.round(W*.62);svg.style.height=H+'px';$('fmFig').style.height=H+'px';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+const fmLerp=(a,b,k)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return `rgb(${A.map((x,i)=>Math.round(x+(B[i]-x)*k)).join(',')})`};
+function fmBuild(){ // county paths once per width; painting only changes fills
+  const svg=$('fmSvg'),W=svg.clientWidth||900;if(fmBase&&fmBase.W===W)return fmBase;
+  const H=Math.round(W*.62);svg.style.height=H+'px';$('fmFig').style.height=H+'px';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const proj=d3.geoAlbersUsa().fitExtent([[6,6],[W-6,H-6]],FMG.nat),path=d3.geoPath(proj);
-  let mx=0;if(team)for(const f of FMG.c){const x=D.c[f.id][1].find(q=>q[0]===me);if(x&&x[1]>mx)mx=x[1]}
-  const lerp=(a,b,k)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return `rgb(${A.map((x,i)=>Math.round(x+(B[i]-x)*k)).join(',')})`};
-  let o='';
-  for(const f of FMG.c){const top=D.c[f.id][1];let fill,op=1;
-    if(!team){const [i,sh]=top[0],second=top[1]?top[1][1]:0;fill=fmCol(T[i]);if(fmFade)op=Math.max(.3,Math.min(1,.3+(sh-second)/25))}
-    else{const x=top.find(q=>q[0]===me),sh=x?x[1]:0;fill=sh?lerp('#eeeeee',fmCol(mt),Math.pow(sh/Math.max(mx,1),.8)):'#f4f4f4'}
-    o+=`<path d="${path(f)}" fill="${fill}" fill-opacity="${op.toFixed(2)}" data-f="${f.id}"/>`}
-  o+=`<path d="${path(FMG.st)}" fill="none" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/>`;
+  svg.innerHTML=`<g id="fmZg">${FMG.c.map(f=>`<path d="${path(f)}" data-f="${f.id}"/>`).join('')}<path d="${path(FMG.st)}" fill="none" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/><g id="fmPks"></g><path id="fmHi" fill="none" stroke="#111" stroke-width="2" vector-effect="non-scaling-stroke" pointer-events="none"/></g>`;
+  fmBase={W,H,proj,paths:[...svg.querySelectorAll('path[data-f]')]};fmZoom(svg,W,H);return fmBase}
+function drawFans(){
+  if(!FMD||!FMG||$('vFans').hidden){if(fmPlayT)fmStop();return}if(fmYear&&!FMH)return;
+  const D=FMD,m=D.meta,hy=fmYear?FMH.y[fmYear]:null,T=hy?hy.t:D.teams,ti=new Map(T.map((t,i)=>[t[0],i]));
+  const nm=id=>fmYear?tname(id,fmYear):(TM[id]?.nm||id),team=fmTeam,me=team&&ti.has(team)?ti.get(team):-1,mt=me>=0?T[me]:null,v=team?'team':'lead';
+  for(const b of $('fmV').children)b.setAttribute('aria-pressed',b.dataset.v===v);if(team)$('fmT').value=team;$('fmFade').parentElement.style.display=v==='lead'?'flex':'none';
+  if(team)document.documentElement.style.setProperty('--a',fmColId(team));
+  const B=fmBuild(),svg=$('fmSvg');let mx=0;
+  if(hy){const L=hy.l;
+    for(const p of B.paths){const j=FMH.ix.get(p.dataset.f);if(j==null){p.setAttribute('fill','#f4f4f4');continue}const i=L.charCodeAt(2*j)-48,mg=+L[2*j+1];
+      if(!team){p.setAttribute('fill',fmCol(T[i]));p.setAttribute('fill-opacity',fmFade?Math.max(.3,Math.min(1,.3+mg*5/25)).toFixed(2):1)}
+      else{p.setAttribute('fill',i===me?fmLerp('#eeeeee',fmColId(team),Math.min(1,.45+mg*.11)):'#f2f2f2');p.setAttribute('fill-opacity',1)}}}
+  else{if(team&&me>=0)for(const f of FMG.c){const x=D.c[f.id][1].find(q=>q[0]===me);if(x&&x[1]>mx)mx=x[1]}
+    for(const p of B.paths){const top=D.c[p.dataset.f][1];
+      if(!team){const [i,sh]=top[0],second=top[1]?top[1][1]:0;p.setAttribute('fill',fmCol(T[i]));p.setAttribute('fill-opacity',fmFade?Math.max(.3,Math.min(1,.3+(sh-second)/25)).toFixed(2):1)}
+      else{const x=me>=0&&top.find(q=>q[0]===me),sh=x?x[1]:0;p.setAttribute('fill',sh?fmLerp('#eeeeee',fmColId(team),Math.pow(sh/Math.max(mx,1),.8)):'#f4f4f4');p.setAttribute('fill-opacity',1)}}}
   // parks: every club that leads a county (or the one picked), a dot in its colour
-  for(const [i,t] of T.entries()){if(team?i!==me:!t[5])continue;const c=proj([t[12],t[11]]);if(!c)continue;
-    o+=`<g class="fmPk" data-x="${c[0]}" data-y="${c[1]}" transform="translate(${c[0]},${c[1]})" pointer-events="none"><circle r="5.5" fill="${fmCol(t)}" stroke="#fff" stroke-width="2"/></g>`}
-  o+=`<path id="fmHi" fill="none" stroke="#111" stroke-width="2" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
-  svg.innerHTML=`<g id="fmZg">${o}</g>`;fmZoom(svg,W,H);
-  $('fmH').textContent=team?`Fan map: ${mt[1]} fans`:'Fan map: who leads each county';
-  $('fmNote').innerHTML=(!team?`Each county in the colour of the MLB club estimated to have the most fans there${fmFade?'; paler counties are close races':''}. Dots mark the parks. Hover a county for its top four; tap one for its leader’s map.`:`${esc(mt[1])}’${/s$/.test(mt[1])?'':'s'} estimated share of each county’s baseball fans, from none (grey) to its best county (${mx.toFixed(0)}%). It leads ${mt[5].toLocaleString()} counties with ${(mt[6]/1e6).toFixed(1)} million people and has about ${mt[4].toFixed(1)}% of the country’s fans.`)+' Zoom with the + and − buttons, a pinch, or Ctrl/⌘ + scroll; drag to move around.';
-  svg.onpointermove=ev=>{const p=ev.target.closest('path[data-f]');if(!p){$('fmTip').hidden=true;$('fmHi').setAttribute('d','');return}const f=FMG.c.find(x=>x.id===p.dataset.f),[pop,top]=D.c[f.id],fb=$('fmFig').getBoundingClientRect();$('fmHi').setAttribute('d',p.getAttribute('d'));
-    const L=top.slice(0,4);if(team){const k=top.findIndex(q=>q[0]===me);if(k>=4)L.push(top[k])}
-    fmTipAt(ev.clientX-fb.left,ev.clientY-fb.top,`<b>${esc(f.properties?.name||'County')}</b> <small>${pop.toLocaleString()} people</small>`+L.map(([i,sh])=>`<div style="display:flex;align-items:center;gap:6px;margin-top:3px"><span class="sw" style="background:${fmCol(T[i])};margin:0"></span><span style="flex:1">${esc(T[i][1])}</span><span style="display:inline-block;width:${Math.round(sh*.8)}px;height:7px;border-radius:4px;background:${fmCol(T[i])}"></span><b>${sh.toFixed(0)}%</b></div>`).join(''))};
+  const la=hy?5:11,lo=hy?6:12;let dots='';
+  for(const [i,t] of T.entries()){if(team?i!==me:!(hy?t[2]:t[5]))continue;const c=B.proj([t[lo],t[la]]);if(!c)continue;
+    dots+=`<g class="fmPk" data-x="${c[0]}" data-y="${c[1]}" transform="translate(${c[0]},${c[1]})" pointer-events="none"><circle r="5.5" fill="${fmCol(t)}" stroke="#fff" stroke-width="2"/></g>`}
+  $('fmPks').innerHTML=dots;fmZApply(svg,d3.zoomTransform(svg));
+  const when=fmYear?`after the ${fmYear} season`:'today';
+  $('fmH').textContent=(team?`Fan map: ${nm(team)} fans`:'Fan map: who leads each county')+(fmYear?`, ${fmYear}`:'');
+  const shTxt=t=>hy?t[1]:t[4],ledTxt=t=>hy?t[2]:t[5],pplTxt=t=>hy?t[3]:t[6];
+  $('fmNote').innerHTML=(!team?`Each county in the colour of the MLB club estimated to have the most fans there ${when}${fmFade?'; paler counties are close races':''}. Dots mark the parks. Hover a county for ${hy?'its leader':'its top four'}; tap one for its leader’s map.`
+    :!mt?`${esc(nm(team))} ${fmYear?`didn’t play in the major leagues in ${fmYear}`:'no longer play'}. Pick a season they played with the slider.`
+    :`${esc(nm(team))}’${/s$/.test(nm(team))?'':'s'} ${hy?'counties (the darker, the bigger the lead)':`estimated share of each county’s baseball fans, from none (grey) to its best county (${mx.toFixed(0)}%)`} ${when}. It leads ${ledTxt(mt).toLocaleString()} ${ledTxt(mt)===1?'county':'counties'} with ${(pplTxt(mt)/1e6).toFixed(1)} million people and has about ${shTxt(mt).toFixed(1)}% of the country’s fans.`)+
+    (fmYear?` Season by season uses each club’s park that year and its legacy, recent winning, crowds and market, with today’s populations and birthplaces throughout.`:'')+' Zoom with the + and − buttons, a pinch, or Ctrl/⌘ + scroll; drag to move around.';
+  svg.onpointermove=ev=>{const p=ev.target.closest('path[data-f]');if(!p){$('fmTip').hidden=true;$('fmHi').setAttribute('d','');return}const f=FMG.c.find(x=>x.id===p.dataset.f),fb=$('fmFig').getBoundingClientRect(),pop=D.c[f.id][0];$('fmHi').setAttribute('d',p.getAttribute('d'));
+    let body;
+    if(hy){const j=FMH.ix.get(f.id),i=hy.l.charCodeAt(2*j)-48,mg=+hy.l[2*j+1];body=`<div style="display:flex;align-items:center;gap:6px;margin-top:3px"><span class="sw" style="background:${fmCol(T[i])};margin:0"></span><span style="flex:1">${esc(nm(T[i][0]))}</span></div><small>leads by ${mg>=9?'45+ points':mg*5+'–'+(mg*5+5)+' points'}</small>`}
+    else{const top=D.c[f.id][1],L=top.slice(0,4);if(team&&me>=0){const k=top.findIndex(q=>q[0]===me);if(k>=4)L.push(top[k])}
+      body=L.map(([i,sh])=>`<div style="display:flex;align-items:center;gap:6px;margin-top:3px"><span class="sw" style="background:${fmCol(T[i])};margin:0"></span><span style="flex:1">${esc(T[i][1])}</span><span style="display:inline-block;width:${Math.round(sh*.8)}px;height:7px;border-radius:4px;background:${fmCol(T[i])}"></span><b>${sh.toFixed(0)}%</b></div>`).join('')}
+    fmTipAt(ev.clientX-fb.left,ev.clientY-fb.top,`<b>${esc(f.properties?.name||'County')}</b> <small>${pop.toLocaleString()} people</small>`+body)};
   svg.onpointerleave=()=>{$('fmTip').hidden=true;$('fmHi').setAttribute('d','')};
-  svg.onclick=ev=>{const p=ev.target.closest('path[data-f]');if(p)go('fans/'+T[D.c[p.dataset.f][1][0][0]][0])};
-  const R=T.map((t,i)=>({t,i})).sort((a,b)=>b.t[4]-a.t[4]);
-  $('fmTbl').innerHTML=`<thead><tr><th>#</th><th class="l">Club</th><th>Share of US fans</th><th>Counties led</th><th>People in them</th><th title="Share of its fans in the national following rather than the local base">National</th><th>Popularity</th><th title="Average a year, 2016–2025">Wikipedia views</th><th title="Median season average, ${D.meta.crowds[0]}–${D.meta.crowds[1]} without 2020">Home crowd</th><th title="Postseason appearances, pennants and titles (a third in another city)">October points</th></tr></thead><tbody>`+
-    R.map(({t},k)=>`<tr data-t="${t[0]}" class="${t[0]===team?'sel':''}"><td>${k+1}</td><td class="l"><span class="sw" style="background:${fmCol(t)}"></span>${esc(t[1])}</td><td>${t[4].toFixed(2)}%</td><td>${t[5]||'—'}</td><td>${t[6]?(t[6]/1e6).toFixed(1)+'M':'—'}</td><td>${t[7]}%</td><td>${(t[3]/100).toFixed(2)}</td><td>${(t[8]/1e6).toFixed(2)}M</td><td>${t[9].toLocaleString()}</td><td>${Math.round(t[10])}</td></tr>`).join('')+'</tbody>';
-  const m=D.meta;
-  $('fmAbout').innerHTML=`<b>This is a model, not a survey.</b> Maps like the <a href="https://www.nytimes.com/interactive/2014/04/23/upshot/24-upshot-baseball.html" target="_blank" rel="noopener">New York Times’ 2014 map</a> (Facebook likes), Matt Sorenson’s <a href="https://public.tableau.com/app/profile/matt.sorenson/viz/MLBFollowerMap/MLBMap" target="_blank" rel="noopener">follower map</a> and <a href="https://www.vividseats.com/blog/most-popular-mlb-teams-by-county" target="_blank" rel="noopener">Vivid Seats’ county map</a> measure real fans from social media or sales; this one estimates them from open data, and was only checked against those. Each club gets a <b>popularity</b> index, a weighted geometric mean of three signals against the average club: yearly English Wikipedia pageviews of its article (${m.views[0]}–${m.views[1]}, counted double), its median home crowd (${m.crowds[0]}–${m.crowds[1]} without 2020, counted double) and its <b>October points</b> (postseason appearances, pennants and titles in every season, a third for seasons in another city; counted half). Its fans are spread from its park: a local base thinning with distance (half strength at about ${m.D} miles for an average club, further for big ones), weaker across a state line except near the park, plus a small core around the park, and a national following (${m.LAM[0]*100}–${m.LAM[1]*100}% of its fans, more for clubs whose Wikipedia interest outruns their crowds and with a long October history). Canada counts too (by region, not drawn), so the Blue Jays’ fans aren’t all placed in upstate New York. Finally <b>transplants</b>: ${m.KEEP*100}% of people born in another state keep that state’s mix of fans (Census Bureau, ${m.births} American Community Survey). Each county’s fans split in proportion to every club’s fans living there (Census ${m.pop} population estimates). The Athletics are placed in Oakland and the Rays in St. Petersburg, their homes before 2025. County shapes: <a href="https://github.com/topojson/us-atlas">us-atlas</a>. Same method as the <a href="https://zachzc3.github.io/cfb-cross-era-sim/">Cross-Era College Football Simulator</a>’s fan map.`;
+  svg.onclick=ev=>{const p=ev.target.closest('path[data-f]');if(!p)return;const i=hy?hy.l.charCodeAt(2*FMH.ix.get(p.dataset.f))-48:D.c[p.dataset.f][1][0][0];fmStop();go(fmHash(fmYear,T[i][0]))};
+  const R=[...T].sort((a,b)=>shTxt(b)-shTxt(a));
+  $('fmTbl').innerHTML=hy?`<thead><tr><th>#</th><th class="l">Club, ${fmYear}</th><th>Share of US fans</th><th>Counties led</th><th>People in them</th><th title="Share of its fans in the national following rather than the local base">National</th></tr></thead><tbody>`+
+      R.map((t,k)=>`<tr data-t="${t[0]}" class="${t[0]===team?'sel':''}"><td>${k+1}</td><td class="l"><span class="sw" style="background:${fmCol(t)}"></span>${esc(nm(t[0]))}</td><td>${t[1].toFixed(2)}%</td><td>${t[2]||'—'}</td><td>${t[3]?(t[3]/1e6).toFixed(1)+'M':'—'}</td><td>${t[4]}%</td></tr>`).join('')+'</tbody>'
+    :`<thead><tr><th>#</th><th class="l">Club</th><th>Share of US fans</th><th>Counties led</th><th>People in them</th><th title="Share of its fans in the national following rather than the local base">National</th><th>Popularity</th><th title="Median year, ${m.views[0]}–${m.views[1]}">Wikipedia views</th><th title="Median season average, ${m.crowds[0]}–${m.crowds[1]} without 2020">Home crowd</th><th title="Postseason appearances, pennants and titles (a third in another city)">October points</th></tr></thead><tbody>`+
+      R.map((t,k)=>`<tr data-t="${t[0]}" class="${t[0]===team?'sel':''}"><td>${k+1}</td><td class="l"><span class="sw" style="background:${fmCol(t)}"></span>${esc(t[1])}</td><td>${t[4].toFixed(2)}%</td><td>${t[5]||'—'}</td><td>${t[6]?(t[6]/1e6).toFixed(1)+'M':'—'}</td><td>${t[7]}%</td><td>${(t[3]/100).toFixed(2)}</td><td>${(t[8]/1e6).toFixed(2)}M</td><td>${t[9].toLocaleString()}</td><td>${Math.round(t[10])}</td></tr>`).join('')+'</tbody>';
+  $('fmAbout').innerHTML=`<b>This is a model, not a survey.</b> Maps like the <a href="https://www.nytimes.com/interactive/2014/04/23/upshot/24-upshot-baseball.html" target="_blank" rel="noopener">New York Times’ 2014 map</a> (Facebook likes), Matt Sorenson’s <a href="https://public.tableau.com/app/profile/matt.sorenson/viz/MLBFollowerMap/MLBMap" target="_blank" rel="noopener">follower map</a> and <a href="https://www.vividseats.com/blog/most-popular-mlb-teams-by-county" target="_blank" rel="noopener">Vivid Seats’ county map</a> measure real fans from social media or sales; this one estimates them from open data, and was only checked against those. <b>Today</b>, each club gets a <b>popularity</b> index, a weighted geometric mean of three signals against the average club: yearly English Wikipedia pageviews of its article (the median year of ${m.views[0]}–${m.views[1]}, counted double), its median home crowd (${m.crowds[0]}–${m.crowds[1]} without 2020, counted double) and its <b>October points</b> (postseason appearances, pennants and titles in every season, a third for seasons in another city; counted half). <b>Season by season</b> (${m.first}–${m.last}, the slider), there are no pageviews: the index mixes the club’s <b>market</b> (people near its park that season), its <b>legacy</b> (titles, pennants, postseason trips and Elo, each season counting half as much after ${m.HL} years and less in another city), its <b>recent winning</b> (the last three seasons) and its <b>crowds</b> against that season’s average club, and the national following grows from ${m.GLOB[2]*100}% of a club’s fans before radio to about ${m.GLOB[3]*100}% by ${m.GLOB[1]}; Negro Leagues clubs are left out, since their fan bases can’t be told apart by place. Either way, fans spread from the park: a local base thinning with distance (half strength at about ${m.D} miles for an average club, further for big ones and, from ${m.SUPER[1]}, for the cable superstation Braves and Cubs), weaker across a state line except near the park and much weaker across the Canadian border, plus a small core around the park, and a national following. Canada counts too (by region, not drawn), so the Blue Jays’ and Expos’ fans aren’t placed in the US. Finally <b>transplants</b>: ${m.KEEP*100}% of people born in another state keep that state’s mix of fans (Census Bureau, ${m.births} American Community Survey). Each county’s fans split in proportion to every club’s fans living there (Census ${m.pop} population estimates, used for every season). Today, the Athletics are placed in Oakland and the Rays in St. Petersburg, their homes before 2025. County shapes: <a href="https://github.com/topojson/us-atlas">us-atlas</a>. Same method as the <a href="https://zachzc3.github.io/cfb-cross-era-sim/">Cross-Era College Football Simulator</a>’s fan map.`;
 }
 function fmZApply(svg,t){const g=svg.querySelector('#fmZg');if(!g)return;g.setAttribute('transform',t);
   for(const l of g.querySelectorAll('.fmPk'))l.setAttribute('transform',`translate(${l.dataset.x},${l.dataset.y}) scale(${1/t.k})`);
