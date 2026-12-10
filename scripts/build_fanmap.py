@@ -109,13 +109,14 @@ AAA = {'TOR': (42.883, -78.867), 'CHW': (35.228, -80.849), 'TBD': (35.992, -78.9
        'HOU': (29.623, -95.647), 'OAK': (36.152, -115.329), 'ARI': (39.528, -119.809), 'SFG': (38.580, -121.514),
        'ANA': (40.741, -111.893), 'SEA': (47.238, -122.498)}
 FIRST = 1901
+DRAWW = 0.5                   # TV draw's weight in today's popularity (log fans per log viewers, before G)
 WT0, HLT = 10.0, 40.0        # weight of today's popularity in the history, halving every HLT seasons back
 HL = 25.0                   # legacy halves every HL seasons: baseball fandom is passed down
 WM, WL, WR, WC = 1.5, 1.5, 0.6, 1.0
 GLOB = (1920, 2010, 0.04, 0.20)   # base national share: GLOB[2] by GLOB[0] (before radio) to GLOB[3] by GLOB[1]
 LR = 0.06
 for _k in ('SUPER', 'SW', 'D', 'K', 'OUT', 'OUTC', 'FLOOR', 'HC', 'DH', 'D2', 'R2', 'K2', 'LAM0', 'LAM1', 'LAMH', 'SB', 'G', 'KEEP',
-           'ADOPT', 'INM', 'PM', 'HL', 'WM', 'WL', 'WR', 'WC', 'LR', 'FIRST', 'WT0', 'HLT', 'TVD', 'TVF', 'AAW', 'AAR'):
+           'ADOPT', 'INM', 'PM', 'HL', 'WM', 'WL', 'WR', 'WC', 'LR', 'FIRST', 'DRAWW', 'WT0', 'HLT', 'TVD', 'TVF', 'AAW', 'AAR'):
     if os.environ.get('FM_' + _k): globals()[_k] = float(os.environ['FM_' + _k])   # FM_<name>=value, for tuning
 FIRST = int(FIRST)
 CANST = ('ON', 'ONT', 'QUE', 'QC')
@@ -282,14 +283,38 @@ for tid, t in TM.items():
         if tid != 'OAK' or k < '2020': yv[k[:4]] += v      # the Athletics: 2016-19, before the relocation news
     teams.append({'id': tid, 'n': t['nm'], 'c': t['c1'], 'lat': lat, 'lon': lon, 'st': p['st'], 'att': att, 'hist': hist,
                   'wiki': statistics.median(yv.values())})
+# TV draw (ratings.json, from Wikipedia's "World Series television ratings", Nielsen figures): how many more households
+# watch a World Series with the club in it than the year's trend predicts. It adjusts the index rather than averaging in
+# with the rest: a club's fans grow by exp(G x DRAWW x draw), so a +10% draw is about +15% fans. Clubs that haven't played
+# one since 1968 (the Mariners) count as average.
+# The fit here adds each club's home market (US people near its park that season, as the history's market signal), so the
+# draw is interest beyond the home market: crowds and pageviews already count a big city.
+import importlib.util
+_sp = importlib.util.spec_from_file_location('ratings', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ratings.py'))
+RT = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(RT)
+RJ = json.load(open(os.path.join(site, 'ratings.json'), encoding='utf8'))
+RWS = {int(y): v for y, v in RJ['ws'].items()}
+MKT = {}
+for y, v in RWS.items():
+    for i in v['teams']:
+        wh = where(i, y)
+        MKT[(i, y)] = math.log(float((POP[:NU] / (1 + (miles(LAT[:NU], LON[:NU], wh[0], wh[1]) / 40.0) ** 3)).sum()))
+DRAW, DFIT = RT.draw(RWS, MKT)
+print('TV draw: market term', DFIT['market'], 'resid sd', DFIT['resid_sd'], ' '.join(f'{k} {v[0]:+.2f}' for k, v in sorted(DRAW.items(), key=lambda kv: -kv[1][0])))
+for t in teams: t['tv'] = DRAW.get(t['id'], [0.0])[0]
 SIG, WT = ('wiki', 'att', 'hist'), {'wiki': 2, 'att': 2, 'hist': 0.5}
 lg = {k: np.log([t[k] for t in teams]) for k in SIG}
 lix = sum(WT[k] * (lg[k] - lg[k].mean()) for k in SIG) / sum(WT.values())
+tvd = np.array([t['tv'] for t in teams]); lix0 = lix; lix = lix + DRAWW * (tvd - tvd.mean())
 slope = np.polyfit(lg['att'], lg['wiki'], 1)[0]
 natz = (lg['wiki'] - lg['wiki'].mean()) - slope * (lg['att'] - lg['att'].mean())
 hmax = max(t['hist'] for t in teams)
 lam = np.array([min(LAM1, max(LAM0, 0.30 + 0.35 * z), LAMH + (LAM1 - LAMH) * t['hist'] / hmax) for z, t in zip(natz, teams)])
 w = np.exp(G * lix); size = w / w.sum()
+# a club the World Series draws more viewers for gains those fans as national following, not in its home region (its
+# home fans are what they were without the draw); one that draws fewer loses them everywhere alike
+w0 = np.exp(G * lix0); size0 = w0 / w0.sum()
+lam = np.where(size > size0, np.minimum(0.6, 1 - size0 * (1 - lam) / size), lam)
 F2 = model(teams, size, lam, True)
 sh, order, lead, marg, usf, led, ledp = summary(F2)
 TODAYX = {t['id']: (float(v), t['lat'], t['lon']) for t, v in zip(teams, (lix - lix.mean()) / (lix.std() or 1))}
@@ -359,7 +384,7 @@ for y in [LAST] + list(range(FIRST, LAST + 1)):           # quarter of clubs hol
         top = sorted(hist_out['y'][y]['t'], key=lambda r: -r[1])[:6]
         print(y, ', '.join(f'{r[0]} {r[1]}%/{r[2]}' for r in top))
 
-meta = {'crowds': [YRS[0], YRS[-1]], 'views': [2016, 2025], 'pop': 2024, 'births': 2024, 'G': G, 'D': D, 'K': K, 'OUT': OUT,
+meta = {'draw': {k: v for k, v in DRAW.items()}, 'drawfit': DFIT, 'DRAWW': DRAWW, 'crowds': [YRS[0], YRS[-1]], 'views': [2016, 2025], 'pop': 2024, 'births': 2024, 'G': G, 'D': D, 'K': K, 'OUT': OUT,
         'OUTC': OUTC, 'FLOOR': FLOOR, 'HC': HC, 'DH': DH, 'D2': D2, 'R2': R2, 'K2': K2, 'LAM': [LAM0, LAM1, LAMH], 'SB': SB,
         'NEAR': NEAR, 'KEEP': KEEP, 'ADOPT': ADOPT, 'INM': INM, 'PM': PM, 'WT': WT, 'SUPER': [SUPER, SUPER0, SW], 'TODAY': [WT0, HLT], 'TV': [TVD, TVF, TV0], 'AAA': [AAW, AAR, AA0], 'RADIO': RADIO, 'first': FIRST,
         'last': LAST, 'HL': HL, 'W': [WM, WL, WR, WC], 'GLOB': GLOB, 'TOPQ': round(float(TOPQ), 3), 'GH': round(float(GH), 2)}
