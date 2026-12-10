@@ -14,6 +14,7 @@ Live: https://zachzc3.github.io/mlb-cross-era-sim/
 - **Season** (`#season/NYY/1927`): every game with the pregame Elo win chance and the Elo change, plus that season's major league (or Negro Leagues) teams ranked by Elo, and a home run spray chart (1908 on): home runs by field zone for the team, its pitchers, or any of its leading hitters.
 - **Managers** (`#managers/mackco01`): every major league and Negro Leagues manager with official record, pennants, titles, postseason record and Elo per season (the Elo their teams gained in the games they ran, per full season), season by season; a leaderboard ranked by wins, titles, Elo or win percentage. Season pages, team history and the tale of the tape name each team-season's managers.
 - **Hitters** (`#hitters/ruthb101`): a career home run spray chart for every hitter with 10+ home runs in Retrosheet's play-by-play (3,873 of them), also by team or single season; official career totals, pulled / center / opposite-field shares, a season-by-season table, and a leaderboard ranked by home runs or by pull, center or opposite share. Season-page hitter charts link here.
+- **Rivalries** (`#rivals/BOS/NYY`): any two franchises, every game between them: regular-season and postseason record, postseason series, runs, longest streaks, head-to-head wins season by season, the biggest upsets, and each team's finish every year; plus how much each fan base sees the other as its rival (KnowRivalry survey), and a list of all 71 MLB rivalries in that survey.
 - **Ballparks** (`#parks/DEN02`): a zoomable map of every park, for all time or one season, coloured by league, run factor or home edge; every park that hosted a major league or Negro Leagues home game, with its home record, home edge over Elo (home win share minus what Elo expected with no home field) and run factor (runs per game there ÷ the same teams' road games), season by season; a home run spray chart for each park, all time or one season; a park leaderboard; home-field advantage by season since 1876; and each franchise's home and road records for any span. Season pages and the tale of the tape show each team-season's home park and home/road split.
 - **Postseason & World Series** (`#postseason`): every World Series (and the 1884–90 World's Series, the 1892 Championship Series and the Negro World Series), every pennant, champions ranked by Elo, and each franchise's postseason record.
 - **Upsets** (`#upsets`): the 100 biggest upsets by the winner's pregame Elo chance, by team, span or postseason only, and the share of games won by the Elo underdog each season.
@@ -28,6 +29,7 @@ Every league MLB counts as major, except the National Association (1871–75): t
 | --- | --- | --- |
 | [Retrosheet](https://www.retrosheet.org) game logs (`gl1871_2025.zip`: regular season and postseason, updated Dec 7, 2025) | Dates, teams, leagues, scores, parks and managers of every major league game, 1876–2025 | Free to use with the notice above ([terms](https://www.retrosheet.org/notice.txt)) |
 | Retrosheet play-by-play (`events/<year>eve.zip`, 1908–2025, regular season) | Field zone of each home run (the scorer's location code, e.g. `HR/F7LD`), batter, teams and park | Same as the game logs |
+| [KnowRivalry](https://knowrivalry.com/league/mlb/) fan survey (Tyler & Cobbs; team pages saved Dec 2026) | Rivalry points each MLB fan base gives its rivals | CC BY-SA |
 | Retrosheet ballpark codes (`ballparks.zip`, `ballparks.csv`) | Park names, other names, cities | Same as the game logs |
 | Wikipedia (API, `prop=coordinates`) | Park coordinates (city coordinates where a park has no article with coordinates) | CC BY-SA |
 | [us-atlas](https://github.com/topojson/us-atlas) 3.0.1 and [world-atlas](https://github.com/topojson/world-atlas) 2.0.2, loaded from jsDelivr | Map outlines | ISC; US Census and Natural Earth data, public domain |
@@ -50,6 +52,7 @@ for y in $(seq 1908 2025); do curl -s -o raw/events/${y}eve.zip https://www.retr
 python -I scripts/build.py raw .
 # only when parks change: look up coordinates on Wikipedia (writes scripts/park_coords.json), then build again
 python -I scripts/geo.py . raw/wiki
+# rivalry survey: save the MLB league page and the 30 team pages from knowrivalry.com into raw/knowrivalry/ (one request at a time)
 ```
 
 `scripts/build.py` writes `seasons.json` (every team-season), `teams/<franchise>.json` (every game of one franchise: date, opponent, home/away/neutral, score, postseason round, Elo before and after, pregame win chance), `champions.json`, `series.json` (every postseason series), `upsets.json` (each season's 100 biggest upsets and every postseason game), `teams.json`, `parks.json` (every park: home record, home edge, run factor and each season's home team, games, record, runs and run factor), `hfa.json` (home win share, Elo expectation and runs by season), `managers.json` (every manager's stints: franchise, season, official W–L, Elo over the games managed, pennant and title credit) and `meta.json`. `scripts/franchises.py` holds colours and league names. `scripts/park_coords.json` holds each park's coordinates and the Wikipedia article they came from (`scripts/geo.py` makes it; its `MANUAL` list fixes parks the search gets wrong). After changing any `.json` file, bump `DATA_V` near the top of `index.html`.
@@ -71,7 +74,7 @@ python -I scripts/geo.py . raw/wiki
 1. **Managerial trees**: who played for or coached under whom, from Wikipedia.
 2. **More on ballparks**: a choice of any historic park for a neutral-site game, and exact coordinates for the ~40 old parks now placed at their city.
 3. **Draft**: every pick from Wikipedia's yearly MLB draft articles (1965 on).
-4. **Rivalries**: head-to-head records, streaks and upsets for Yankees–Red Sox, Dodgers–Giants, Cubs–Cardinals and the rest.
+4. **More on rivalries**: the 1880s World's Series games (only series results are in the game logs), and the two teams' Elo side by side on the rivalry page.
 5. **Players**: team-season leaders and star power from Lahman's batting and pitching tables, and starting pitchers from the game logs, so a simulated game could use the probable starters.
 6. **Schedules**: strength of schedule from opponents' Elo; divisional standings by season.
 7. **Team twins**: the most similar team-seasons from other eras.

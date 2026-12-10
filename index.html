@@ -96,13 +96,13 @@ footer{color:var(--mute);font-size:13px}
 .spr{max-width:560px;margin:10px auto 0}.spr svg{width:100%;height:auto;display:block}.spr text{font-size:12px;fill:var(--ink)}.spr .n{font-weight:700;font-size:15px}.spr .p{fill:var(--mute);font-size:11px}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V='20261209g';</script>
+const DATA_V='20261209h';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1 id="h1">Any team, any season, one ballpark</h1>
 <p class="lede" id="lede"></p>
-<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#managers">Managers</a><a href="#hitters">Hitters</a><a href="#parks">Ballparks</a><a href="#postseason">Postseason &amp; World Series</a><a href="#upsets">Upsets</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#managers">Managers</a><a href="#hitters">Hitters</a><a href="#rivals">Rivalries</a><a href="#parks">Ballparks</a><a href="#postseason">Postseason &amp; World Series</a><a href="#upsets">Upsets</a></nav>
 </div></header>
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
@@ -195,6 +195,16 @@ const DATA_V='20261209g';</script>
 <p class="note" style="margin:8px 0 8px" id="xNote"></p><div class="scroll" style="max-height:640px;overflow-y:auto"><table class="click" id="hLb"></table></div></div>
 </div></main>
 
+<main class="band" style="padding-top:0" id="vRiv" hidden><div class="wrap">
+<div class="ectl"><div class="grow" style="flex:0 1 320px"><label for="rA">Team</label><select id="rA"></select></div><div class="grow" style="flex:0 1 320px"><label for="rB">Rival</label><select id="rB"></select></div><button id="rSwap" aria-label="Swap teams">⇄</button><button id="rSim">Simulate a matchup</button></div>
+<section class="board" style="margin-top:16px"><div class="thead" id="rHead"></div><div class="facts six" id="rFacts"></div></section>
+<div class="card" style="margin-top:20px"><h2>Season by season</h2><div class="fig" style="height:260px"><svg id="rSvg" role="img" aria-label="Head-to-head wins by season"></svg><div class="tip" id="rTip" hidden></div></div><p class="note" id="rChartNote"></p></div>
+<div class="grid2" style="margin-top:20px"><div class="card"><h2>Postseason meetings</h2><div class="scroll"><table class="click" id="rPO"></table></div></div><div class="card"><h2>What the fans say</h2><div id="rFans"></div></div></div>
+<div class="card" style="margin-top:20px"><h2>Biggest upsets in the rivalry</h2><p class="note" style="margin:0 0 8px">Wins by the team Elo gave the smaller pregame chance (home field included). Tap a row for that season.</p><div class="scroll"><table class="click" id="rUp"></table></div></div>
+<div class="card" style="margin-top:20px"><h2>Every season</h2><div class="scroll" style="max-height:520px;overflow-y:auto"><table class="click" id="rTbl"></table></div></div>
+<div class="card" style="margin-top:20px"><h2>Fiercest rivalries, by fan survey</h2><p class="note" style="margin:0 0 8px" id="rListNote"></p><div class="scroll" style="max-height:640px;overflow-y:auto"><table class="click" id="rList"></table></div></div>
+</div></main>
+
 <main class="band" style="padding-top:0" id="vPark" hidden><div class="wrap">
 <div class="ectl"><div class="grow" style="flex:0 1 420px"><label for="pSel">Ballpark</label><select id="pSel"></select></div></div>
 <div class="card" style="margin-top:16px"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end"><h2 style="margin:0">Ballpark map</h2><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end"><div><label>Show</label><div class="seg" id="mapShow"><button data-v="all" aria-pressed="true">Every park</button><button data-v="yr" aria-pressed="false">One season</button></div></div><div class="sm" style="flex:0 0 100px"><label for="mapYr">Season</label><select id="mapYr"></select></div><div><label>Colour</label><div class="seg" id="mapCol"><button data-v="kind" aria-pressed="true">League</button><button data-v="pf" aria-pressed="false">Run factor</button><button data-v="edge" aria-pressed="false">Home edge</button></div></div></div></div>
@@ -272,13 +282,14 @@ function rangeOptions(a,b,from,to){const ys=[];for(let y=M.firstSeason;y<=M.last
 const POL=(po,y,nel)=>({w:y>=2020?'Wild Card Series':'Wild Card Game',d:y===1981?'Division series':'Division Series',l:nel?'League playoff':y>=1969?'LCS':'Playoff',s:nel?'Negro World Series':'World Series'}[po]);
 
 /* ---------------- routing ---------------- */
-const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',managers:'vMgr',hitters:'vHit',parks:'vPark',postseason:'vPO',upsets:'vUp'};
-const H1={sim:'Any team, any season, one ballpark',elo:'Elo by team, every game since 1876',team:'Team history',season:'One season, game by game',managers:'Managers',hitters:'Home run hitters',parks:'Ballparks & home field',postseason:'Postseason & World Series',upsets:'Biggest upsets'};
+const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',managers:'vMgr',hitters:'vHit',rivals:'vRiv',parks:'vPark',postseason:'vPO',upsets:'vUp'};
+const H1={sim:'Any team, any season, one ballpark',elo:'Elo by team, every game since 1876',team:'Team history',season:'One season, game by game',managers:'Managers',hitters:'Home run hitters',rivals:'Rivalries',parks:'Ballparks & home field',postseason:'Postseason & World Series',upsets:'Biggest upsets'};
 const LEDE={sim:'Pick two major league team-seasons from 1876 to 2025, Negro Leagues included, and play them 10,000 times, as one game or a series. Ratings are built from every game score Retrosheet has.',
 elo:'Up to three franchises, game by game, from their first season to the latest one.',
 team:'Every season a franchise has played, under every name it has had.',
 season:'Every game of one team-season, with the pregame Elo odds, and where it finished among its league.',
 hitters:'Career home run spray charts for every hitter with 10 or more home runs in Retrosheet\u2019s play-by-play (1908 on): where they hit them, and who pulled the ball most.',
+rivals:'Any two franchises, every game they have played each other since 1876: the record, the streaks, the October meetings and the upsets, plus what the fans say.',
 parks:'Every park that hosted a major league or Negro Leagues home game, how much its teams won there, how it played for hitters, and home-field advantage through the years.',
 managers:'Every major league and Negro Leagues manager since 1876: official records, pennants, titles, and how far their teams\u2019 Elo rose in the games they ran.',
 postseason:'Every World Series and Negro World Series, every pennant, and how each franchise has done in October.',
@@ -288,16 +299,16 @@ function route(){
   for(const [k,id] of Object.entries(VIEWS))$(id).hidden=k!==v;
   for(const a of document.querySelectorAll('.tabs a'))a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   $('h1').textContent=H1[v];$('lede').textContent=LEDE[v];
-  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,managers:routeMgr,hitters:routeHit,parks:routePark,postseason:drawPO,upsets:drawUp})[v](parts.slice(1));
+  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,managers:routeMgr,hitters:routeHit,rivals:routeRiv,parks:routePark,postseason:drawPO,upsets:drawUp})[v](parts.slice(1));
 }
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function init(){
   $('mK').textContent=`K = ${M.K} and ${M.HFA} Elo of home field`;$('mNew').textContent=M.newTeam;$('mR').textContent=M.nbR.toFixed(1);
   $('mHfa').textContent=`${((Math.sqrt(M.runHfa)-1)*100).toFixed(1)}% more runs`;
   $('thru').textContent=`Data runs through the ${M.lastSeason} World Series (${new Date(M.lastDate+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}); ${M.lastSeason+1} will be added when Retrosheet publishes it.`;
-  setupSim();setupElo();setupTeam();setupSeason();setupMgr();setupPark();setupMap();setupHit();$('sprSel').onchange=drawSprS;$('sprYr').onchange=drawSprP;setupPO();setupUp();
+  setupSim();setupElo();setupTeam();setupSeason();setupMgr();setupPark();setupMap();setupHit();setupRiv();$('sprSel').onchange=drawSprS;$('sprYr').onchange=drawSprP;setupPO();setupUp();
   addEventListener('hashchange',route);route();
-  addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(!$('vElo').hidden)drawElo();if(!$('vSim').hidden&&lastSim)drawHist(lastSim);if(!$('vUp').hidden)drawUpChart();if(!$('vPark').hidden){drawHfa();drawMap()}},150)});
+  addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(!$('vElo').hidden)drawElo();if(!$('vSim').hidden&&lastSim)drawHist(lastSim);if(!$('vUp').hidden)drawUpChart();if(!$('vPark').hidden){drawHfa();drawMap()}if(!$('vRiv').hidden)route()},150)});
 }
 
 /* ---------------- head to head ---------------- */
@@ -597,6 +608,78 @@ function drawHitList(){
   const pc=x=>x==null?'—':(x*100).toFixed(1)+'%';
   $('xNote').textContent=`${list.length} hitters with at least ${min} home runs that have a field zone. Pull means left side for right-handed batters and right side for left-handed batters; switch hitters have no pull or opposite share. Tap a row for the hitter.`;
   $('hLb').innerHTML=`<thead><tr><th>#</th><th class="l">Hitter</th><th>Years</th><th>Bats</th><th>Career HR</th><th>Zoned HR</th><th>Pulled</th><th>Center</th><th>Opposite</th></tr></thead><tbody>${list.slice(0,300).map((x,i)=>`<tr data-id="${x.h.id}" class="${x.h.id===cur?'sel':''}"><td>${i+1}</td><td class="l">${esc(x.h.nm)}</td><td>${x.h.s0}–${x.h.s1}</td><td>${x.h.bats||''}</td><td>${x.h.off??'—'}</td><td>${x.h.n}</td><td>${pc(x.pull)}</td><td>${pc(x.cf)}</td><td>${pc(x.oppo)}</td></tr>`).join('')}</tbody>`;
+}
+
+/* ---------------- rivalries ---------------- */
+let RIV=null;const loadRiv=()=>RIV||(RIV=J('rivalries.json'));
+const RND=c=>{const k=c.replace(/\d$/,'');return{WS:'World Series',NWS:'Negro World Series',CS:'Championship Series',ALCS:'ALCS',NLCS:'NLCS',ALDS:'ALDS',NLDS:'NLDS',ALWC:'AL Wild Card',NLWC:'NL Wild Card',AEDIV:'AL East (1981)',AWDIV:'AL West (1981)',NEDIV:'NL East (1981)',NWDIV:'NL West (1981)',ALC:'AL playoff',NLC:'NL playoff',NLP:'NL playoff',NNC:'NNL playoff',NSC:'Negro League playoff'}[k]||c};
+function setupRiv(){
+  teamOptions($('rA'));teamOptions($('rB'));
+  const goR=()=>go(`rivals/${$('rA').value}/${$('rB').value}`);$('rA').onchange=goR;$('rB').onchange=goR;
+  $('rSwap').onclick=()=>go(`rivals/${$('rB').value}/${$('rA').value}`);
+  $('rList').onclick=e=>{const tr=e.target.closest('tr[data-k]');if(tr){go('rivals/'+tr.dataset.k);scrollTo({top:0,behavior:'smooth'})}};
+  for(const id of ['rPO','rUp','rTbl'])$(id).onclick=e=>{if(e.target.closest('a'))return;const tr=e.target.closest('tr[data-k]');if(tr){const [t,y]=tr.dataset.k.split('|');go(`season/${t}/${y}`)}};
+}
+let rTok=0;
+function routeRiv(p){
+  let a=TM[p[0]]?p[0]:'BOS',b=TM[p[1]]&&p[1]!==a?p[1]:(a==='NYY'?'BOS':'NYY');
+  if(!TM[p[0]]&&!TM[p[1]]){a='BOS';b='NYY'}
+  $('rA').value=a;$('rB').value=b;const A=TM[a],B=TM[b];document.documentElement.style.setProperty('--a',A.c1);
+  // simulate the two teams' latest seasons that both have, or each one's last
+  const ya=(YSIM[a]||YRS[a]).at(-1),yb=(YSIM[b]||YRS[b]).at(-1);$('rSim').onclick=()=>go(`sim/${a}-${ya}/${b}-${yb}/n/s7`);
+  $('rHead').innerHTML=`${esc(A.nm)} vs ${esc(B.nm)}<small>Loading games…</small>`;$('rFacts').innerHTML='';
+  const tok=++rTok;
+  Promise.all([loadTeam(a),loadRiv()]).then(([rows,riv])=>{if(tok!==rTok)return;
+    const g=rows.filter(r=>r[1]===b),reg=g.filter(r=>!r[5]),po=g.filter(r=>r[5]);
+    const wl=xs=>{let w=0,l=0,t=0;for(const r of xs)r[3]>r[4]?w++:r[3]<r[4]?l++:t++;return[w,l,t]};
+    const [w,l,t]=wl(reg),[pw,pl]=wl(po),rs=g.reduce((s,r)=>s+r[3],0),ra=g.reduce((s,r)=>s+r[4],0);
+    const sr=SR.filter(x=>(x[2]===a&&x[3]===b)||(x[2]===b&&x[3]===a)),sw=sr.filter(x=>x[2]===a&&x[4]>x[5]).length,sl=sr.filter(x=>x[2]===b&&x[4]>x[5]).length;
+    // streaks
+    let best={[a]:[0],[b]:[0]},cur=0,curT=null,st=0;
+    for(const r of g){const wn=r[3]>r[4]?a:r[3]<r[4]?b:null;if(wn&&wn===curT)cur++;else{cur=wn?1:0;curT=wn;st=r[0]}if(wn&&cur>best[wn][0])best[wn]=[cur,st,r[0]]}
+    const nm=x=>TM[x].short||TM[x].nm, d=x=>dstr(x);
+    const first=g[0],last=g.at(-1);
+    $('rHead').innerHTML=`${esc(A.nm)} vs ${esc(B.nm)}<small>${g.length?`${g.length.toLocaleString()} games, ${d(first[0]).slice(0,4)}–${d(last[0]).slice(0,4)} · last met ${d(last[0])}`:'They have never played each other'}</small>`;
+    if(!g.length){$('rFacts').innerHTML='';for(const id of ['rSvg'])$(id).innerHTML='';$('rChartNote').textContent='';$('rPO').innerHTML='';$('rUp').innerHTML='';$('rTbl').innerHTML='';drawRivFans(a,b,riv);drawRivList(riv,a,b);return}
+    $('rFacts').innerHTML=[[`${w}–${l}${t?'–'+t:''}`,`${esc(nm(a))} regular season (${w+l?pct3(w/(w+l)):'—'})`],[pw+pl?`${pw}–${pl}`:'—','Postseason games'],[sr.length?`${sw}–${sl}`:'—','Postseason series'],[`${rs.toLocaleString()}–${ra.toLocaleString()}`,'Runs'],[`${best[a][0]}`,`Longest ${esc(nm(a))} streak${best[a][0]?' ('+d(best[a][1]).slice(0,4)+(d(best[a][2]).slice(0,4)!==d(best[a][1]).slice(0,4)?'–'+d(best[a][2]).slice(2,4):'')+')':''}`],[`${best[b][0]}`,`Longest ${esc(nm(b))} streak${best[b][0]?' ('+d(best[b][1]).slice(0,4)+(d(best[b][2]).slice(0,4)!==d(best[b][1]).slice(0,4)?'–'+d(best[b][2]).slice(2,4):'')+')':''}`]].map(([x,y])=>`<div><b>${x}</b><span>${y}</span></div>`).join('');
+    // per season
+    const by={};for(const r of g){const y=Math.floor(r[0]/1e4),o=by[y]||(by[y]=[0,0,0,0,0]);const k=r[3]>r[4]?0:r[3]<r[4]?1:2;o[k]++;if(r[5]){if(k===0)o[3]++;else if(k===1)o[4]++}}
+    drawRivChart(a,b,by);
+    $('rPO').innerHTML=sr.length?`<thead><tr><th>Season</th><th class="l">Round</th><th class="l">Winner</th><th>Games</th></tr></thead><tbody>${[...sr].reverse().map(x=>`<tr data-k="${x[2]}|${x[0]}"><td>${x[0]}</td><td class="l">${RND(x[1])}</td><td class="l"><span class="sw" style="background:${TM[x[2]]?.c1}"></span>${x[4]===x[5]?'Tied':esc(tname(x[2],x[0]))}</td><td>${x[4]}–${x[5]}${x[6]?'–'+x[6]:''}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td>They have never met in the postseason.</td></tr></tbody>';
+    const up=g.filter(r=>r[3]!==r[4]).map(r=>({r,win:r[3]>r[4]?a:b,p:r[3]>r[4]?r[8]:1-r[8]})).sort((x,y)=>x.p-y.p).slice(0,10);
+    $('rUp').innerHTML=`<thead><tr><th>Date</th><th class="l">Winner</th><th>Score</th><th class="l">Where</th><th>Winner's chance</th></tr></thead><tbody>${up.map(u=>{const y=Math.floor(u.r[0]/1e4),hi=Math.max(u.r[3],u.r[4]),lo=Math.min(u.r[3],u.r[4]);const home=u.r[2]===2?'neutral':(u.r[2]===1)===(u.win===a)?'at home':'on the road';
+      return`<tr data-k="${u.win}|${y}"><td>${d(u.r[0])}</td><td class="l"><span class="sw" style="background:${TM[u.win].c1}"></span>${esc(tname(u.win,y))}${u.r[5]?' <b>'+POL(u.r[5],y,false)+'</b>':''}</td><td>${hi}–${lo}</td><td class="l">${home}</td><td>${pct(u.p)}</td></tr>`}).join('')}</tbody>`;
+    const ys=Object.keys(by).map(Number).sort((x,y)=>y-x);
+    $('rTbl').innerHTML=`<thead><tr><th>Season</th><th class="l">${esc(nm(a))}</th><th>W–L</th><th class="l">${esc(nm(b))}</th><th>Postseason</th><th class="l">${esc(nm(a))} finish</th><th class="l">${esc(nm(b))} finish</th></tr></thead><tbody>${ys.map(y=>{const o=by[y],ra_=SX[a+'|'+y],rb_=SX[b+'|'+y];return`<tr data-k="${a}|${y}"><td>${y}</td><td class="l">${esc(tname(a,y))}</td><td class="${o[0]>o[1]?'w':o[0]<o[1]?'lo':''}">${o[0]}–${o[1]}${o[2]?'–'+o[2]:''}</td><td class="l">${esc(tname(b,y))}</td><td>${o[3]+o[4]?o[3]+'–'+o[4]:''}</td><td class="l">${ra_?(ra_.champ?'🏆 ':'')+esc(ra_.res||rec(ra_)):''}</td><td class="l">${rb_?(rb_.champ?'🏆 ':'')+esc(rb_.res||rec(rb_)):''}</td></tr>`}).join('')}</tbody>`;
+    drawRivFans(a,b,riv);drawRivList(riv,a,b);
+  }).catch(e=>{$('rHead').innerHTML='Could not load the games.';console.error(e)});
+}
+function drawRivChart(a,b,by){
+  const svg=$('rSvg'),W=svg.clientWidth||900,H=svg.clientHeight||260,pad={l:34,r:10,t:12,b:24};
+  const ys=Object.keys(by).map(Number);if(!ys.length){svg.innerHTML='';return}
+  const x0=Math.min(...ys),x1=Math.max(...ys),mx=Math.max(4,...ys.map(y=>Math.max(by[y][0],by[y][1])));
+  const X=y=>pad.l+(y-x0+.5)/(x1-x0+1)*(W-pad.l-pad.r),bw=Math.max(1.5,(W-pad.l-pad.r)/(x1-x0+1)-1),mid=(H-pad.t-pad.b)/2+pad.t,Y=v=>v/mx*((H-pad.t-pad.b)/2);
+  const ca=TM[a].c1,cb=TM[b].c1===TM[a].c1?TM[b].c2||'#888':TM[b].c1;
+  let s=`<g class="axis grid"><line x1="${pad.l}" x2="${W-pad.r}" y1="${mid}" y2="${mid}"/>`;
+  for(const v of [mx/2|0,mx]){s+=`<text x="${pad.l-6}" y="${mid-Y(v)+4}" text-anchor="end">${v}</text><text x="${pad.l-6}" y="${mid+Y(v)+4}" text-anchor="end">${v}</text>`}
+  const step=x1-x0>80?20:x1-x0>30?10:5;for(let y=Math.ceil(x0/step)*step;y<=x1;y+=step)s+=`<text x="${X(y)}" y="${H-6}" text-anchor="middle">${y}</text>`;s+='</g>';
+  for(const y of ys){const o=by[y];s+=`<rect x="${X(y)-bw/2}" y="${mid-Y(o[0])}" width="${bw}" height="${Y(o[0])}" fill="${ca}"/><rect x="${X(y)-bw/2}" y="${mid}" width="${bw}" height="${Y(o[1])}" fill="${cb}"/>`}
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+  svg.onmousemove=e=>{const bb=svg.getBoundingClientRect(),y=Math.round(x0-.5+(e.clientX-bb.left-pad.l)/(W-pad.l-pad.r)*(x1-x0+1)),o=by[y],tip=$('rTip');if(!o){tip.hidden=true;return}tip.hidden=false;
+    tip.innerHTML=`<b>${y}</b>: ${esc(tname(a,y))} ${o[0]}, ${esc(tname(b,y))} ${o[1]}${o[2]?`, ${o[2]} tied`:''}${o[3]+o[4]?`<br>Postseason: ${o[3]}–${o[4]}`:''}`;tip.style.left=Math.min(X(y)+10,bb.width-260)+'px';tip.style.top='10px'};
+  svg.onmouseleave=()=>$('rTip').hidden=true;
+  $('rChartNote').innerHTML=`<span class="sw" style="background:${ca}"></span>${esc(TM[a].nm)} wins above the line, <span class="sw" style="background:${cb}"></span>${esc(TM[b].nm)} wins below, each season, postseason included.`;
+}
+function drawRivFans(a,b,riv){
+  const r=riv.find(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a));
+  if(!r){$('rFans').innerHTML=`<p class="note">${TM[a].active&&TM[b].active?'Neither fan base named the other a main rival in the KnowRivalry survey.':'The KnowRivalry fan survey covers the 30 current clubs only.'}</p>`;return}
+  const pa=r.a===a?r.pa:r.pb,pb=r.a===a?r.pb:r.pa,bar=(v,c)=>`<div style="height:12px;border-radius:6px;background:var(--line);overflow:hidden"><div style="height:100%;width:${v}%;background:${c}"></div></div>`;
+  const rank=[...riv].sort((x,y)=>y.agg-x.agg).indexOf(r)+1;
+  $('rFans').innerHTML=`<p style="margin:0 0 4px"><b>${esc(TM[a].nm)} fans</b> give the ${esc(TM[b].short||TM[b].nm)} <b>${pa.toFixed(1)}</b> of their 100 rivalry points</p>${bar(pa,TM[a].c1)}<p style="margin:14px 0 4px"><b>${esc(TM[b].nm)} fans</b> give the ${esc(TM[a].short||TM[a].nm)} <b>${pb.toFixed(1)}</b></p>${bar(pb,TM[b].c1)}<p class="note" style="margin-top:14px">Together ${r.agg.toFixed(1)} of 200: number ${rank} of ${riv.length} MLB rivalries. Fans share 100 points among the teams they see as rivals. Data from the <a href="https://knowrivalry.com/league/mlb/">KnowRivalry</a> fan survey (Tyler & Cobbs), CC BY-SA.</p>`;
+}
+function drawRivList(riv,a,b){
+  $('rListNote').innerHTML=`Every MLB pairing in the <a href="https://knowrivalry.com/league/mlb/">KnowRivalry</a> fan survey (CC BY-SA), by combined rivalry points (out of 200). Each side's points are the share of 100 its fans gave the other. Tap a row for the rivalry.`;
+  $('rList').innerHTML=`<thead><tr><th>#</th><th class="l">Rivalry</th><th>Points each way</th><th>Combined</th></tr></thead><tbody>${riv.map((r,i)=>`<tr data-k="${r.a}/${r.b}" class="${(r.a===a&&r.b===b)||(r.a===b&&r.b===a)?'sel':''}"><td>${i+1}</td><td class="l"><span class="sw" style="background:${TM[r.a].c1}"></span>${esc(TM[r.a].nm)} – <span class="sw" style="background:${TM[r.b].c1}"></span>${esc(TM[r.b].nm)}</td><td>${r.pa.toFixed(1)} / ${r.pb.toFixed(1)}</td><td>${r.agg.toFixed(1)}</td></tr>`).join('')}</tbody>`;
 }
 
 /* ---------------- managers ---------------- */

@@ -427,6 +427,7 @@ def main(raw, out):
     parks(raw, games, seasons, w)
     managers(raw, out, games, lteams, tid_map, ts, seasons, w)
     spray(raw, lteams, by_retro, w)
+    rivalries(raw, w, {k: teams[k]['nm'] for k in ACTIVE if k in teams})
     print(f"{len(games)} games, {len(seasons)} team-seasons, {len(champs)} champions/pennants, {len(ulist)} upset rows, through {meta['lastDate']}")
     return games
 
@@ -538,6 +539,37 @@ def spray(raw, lteams, by_retro, w):
     tot = sum(sum(v) for v in hit.values())
     print(f'hr.json: {tot} home runs in play-by-play, {sum(sum(v[:7]) for v in hit.values())} with a zone, '
           f'{len(t)} team-seasons, {len(pk)} parks; skipped {dict(skipped)}')
+
+
+def rivalries(raw, w, names):
+    """rivalries.json from KnowRivalry's fan survey (CC BY-SA, saved team pages in raw/knowrivalry/):
+    every MLB dyad with each side's rivalry points (fans of a team share 100 points among its rivals)."""
+    pages = sorted(glob.glob(os.path.join(raw, 'knowrivalry', '*-[0-9]*.html')))
+    if not pages:
+        print('no raw/knowrivalry: rivalries.json not rebuilt')
+        return
+    norm = lambda x: re.sub(r'[^a-z]', '', x.lower().replace('of anaheim', ''))
+    def to_fid(slug):
+        nm = norm(re.sub(r'-\d+$', '', slug))
+        for k, v in names.items():
+            if norm(v) == nm:
+                return k
+        raise KeyError(slug)
+    dy = {}
+    for f in pages:
+        h = open(f, encoding='utf8').read()
+        for b in h.split('class="rivalry-meter rivalry-meter-aggregate')[1:]:
+            m = re.search(r'/team/([a-z0-9-]+)/rival/([a-z0-9-]+)/', b)
+            nums = re.findall(r'>\s*(\d{1,3}\.\d)\s*<', re.sub(r'<svg.*?</svg>', '', b[:6000], flags=re.S))
+            if not m or len(nums) < 3:
+                continue
+            a, c = to_fid(m.group(1)), to_fid(m.group(2))
+            pa, agg, pc = float(nums[0]), float(nums[1]), float(nums[2])
+            key = tuple(sorted((a, c)))
+            dy[key] = dict(a=a, b=c, pa=pa, pb=pc, agg=agg) if key[0] == a else dict(a=c, b=a, pa=pc, pb=pa, agg=agg)
+    out = sorted(dy.values(), key=lambda d: -d['agg'])
+    w('rivalries.json', out)
+    print(f'rivalries.json: {len(out)} rivalries from KnowRivalry; top {out[0]}')
 
 
 def parks(raw, games, seasons, w):
