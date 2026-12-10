@@ -14,7 +14,7 @@ Live: https://zachzc3.github.io/mlb-cross-era-sim/
 - **Season** (`#season/NYY/1927`): every game with the pregame Elo win chance and the Elo change, plus that season's major league (or Negro Leagues) teams ranked by Elo, and a home run spray chart (1908 on): home runs by field zone for the team, its pitchers, or any of its leading hitters.
 - **Managers** (`#managers/mackco01`): every major league and Negro Leagues manager with official record, pennants, titles, postseason record and Elo per season (the Elo their teams gained in the games they ran, per full season), season by season; a leaderboard ranked by wins, titles, Elo or win percentage. Season pages, team history and the tale of the tape name each team-season's managers.
 - **Hitters** (`#hitters/ruthb101`): a career home run spray chart for every hitter with 10+ home runs in Retrosheet's play-by-play (3,873 of them), also by team or single season; official career totals, pulled / center / opposite-field shares, a season-by-season table, and a leaderboard ranked by home runs or by pull, center or opposite share. Season-page hitter charts link here.
-- **Rivalries** (`#rivals/BOS/NYY`): any two franchises, every game between them: regular-season and postseason record, postseason series, runs, longest streaks, head-to-head wins season by season, the biggest upsets, and each team's finish every year; plus how much each fan base sees the other as its rival (KnowRivalry survey), and a list of all 71 MLB rivalries in that survey.
+- **Rivalries** (`#rivals/BOS/NYY`): any two franchises, every game between them: regular-season and postseason record, postseason series, runs, longest streaks, head-to-head wins season by season, both teams' Elo at the end of every season side by side (titles and postseason meetings marked), the biggest upsets, and each team's finish every year; plus how much each fan base sees the other as its rival (KnowRivalry survey), and a list of all 71 MLB rivalries in that survey.
 - **Ballparks** (`#parks/DEN02`): a zoomable map of every park, for all time or one season, coloured by league, run factor or home edge; every park that hosted a major league or Negro Leagues home game, with its home record, home edge over Elo (home win share minus what Elo expected with no home field) and run factor (runs per game there ÷ the same teams' road games), season by season; a home run spray chart for each park, all time or one season; a park leaderboard; home-field advantage by season since 1876; and each franchise's home and road records for any span. Season pages and the tale of the tape show each team-season's home park and home/road split.
 - **Postseason & World Series** (`#postseason`): every World Series (and the 1884–90 World's Series, the 1892 Championship Series and the Negro World Series), every pennant, champions ranked by Elo, and each franchise's postseason record.
 - **Upsets** (`#upsets`): the 100 biggest upsets by the winner's pregame Elo chance, by team, span or postseason only, and the share of games won by the Elo underdog each season.
@@ -75,12 +75,11 @@ python -I scripts/geo.py . raw/wiki
 1. **Managerial trees**: who played for or coached under whom, from Wikipedia.
 2. **More on ballparks**: a choice of any historic park for a neutral-site game, and exact coordinates for the ~40 old parks now placed at their city.
 3. **Draft**: every pick from Wikipedia's yearly MLB draft articles (1965 on).
-4. **More on rivalries**: the two teams' Elo side by side on the rivalry page.
-5. **Players**: team-season leaders and star power from Lahman's batting and pitching tables, and starting pitchers from the game logs, so a simulated game could use the probable starters.
-6. **Schedules**: strength of schedule from opponents' Elo; divisional standings by season.
-7. **Team twins**: the most similar team-seasons from other eras.
-8. **What-ifs**: replay any postseason with today's 12-team format, or old seasons with a wild card.
-9. **More Negro Leagues**: the 1949–50 seasons SABR now counts, and more games as Retrosheet finds them; the National Association (1871–75) as an optional league.
-10. **2026**: rebuild when Retrosheet publishes the 2026 season.
+4. **Players**: team-season leaders and star power from Lahman's batting and pitching tables, and starting pitchers from the game logs, so a simulated game could use the probable starters.
+5. **Schedules**: strength of schedule from opponents' Elo; divisional standings by season.
+6. **Team twins**: the most similar team-seasons from other eras.
+7. **What-ifs**: replay any postseason with today's 12-team format, or old seasons with a wild card.
+8. **More Negro Leagues**: the 1949–50 seasons SABR now counts, and more games as Retrosheet finds them; the National Association (1871–75) as an optional league.
+9. **2026**: rebuild when Retrosheet publishes the 2026 season.
 
 Not affiliated with Major League Baseball.
