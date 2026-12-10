@@ -22,12 +22,12 @@ at that season's home park. No pageviews. The index is a weighted geometric mean
   winning  this season and the two before (weights 3, 2, 1): Elo edge per 100 points, 1.5 for a title, 0.5 a pennant; WR;
   crowds   its home crowd against that season's average club, the same three seasons (where the logs have it); WC;
 with shares = index to the power GH, one power for every season, set so the last season's biggest quarter of the clubs
-hold what they hold today (TOPQ). How national: GLOB's base (radio,
+hold what they hold today (TOPQ); today's popularity counts WT0 for the last season, halving every HLT back. How national: GLOB's base (radio,
 then television, cable and the internet) plus LR x winning z and 0.05 x legacy z, up to a ceiling that rises with it.
 
 SPREAD (both). A club's fans split between a national following and a local base. The local base spreads by population times
     1 / (1 + (miles / D')^K)   (distance counted as at least FLOOR miles; D' = D x (fan share / average share)^SB, never
-    under D: a big club's local base reaches further; SUPER x that for the Braves and Cubs from 1977, cable superstations,
+    under D: a big club's local base reaches further; for the Braves and Cubs from 1977, cable superstations, SW of it reaches SUPER x further,
     and RADIO for the Cardinals of 1926-57, on KMOX)
 plus a home core (HC of the local base, within about DH miles of the park), times OUT outside the club's state (none
 within NEAR[0] miles of the park, fading to the full OUT by NEAR[1]: New Jersey for the Yankees, Kentucky for the Reds)
@@ -62,20 +62,22 @@ KEEP, ADOPT, INM, PM = 0.6, 0.5, 0.3, 1e6
 # Sorenson's follower map and Vivid Seats' county map agree; those maps are not inputs. 69 match; the misses are the
 # smaller club of a shared market (Queens for the Mets, Orange County for the Angels), Davenport, New Orleans and
 # Fresno. Before TV territories and Triple-A clubs were added 67 matched (Des Moines, Boise and Anchorage were missed).
-SUPER, SUPER0 = 1.6, 1977   # the Braves (TBS) and Cubs (WGN) on national cable superstations from 1977: a wider region
+SUPER, SUPER0, SW = 2.0, 1977, 0.5   # the Braves (TBS) and Cubs (WGN) on national cable superstations from 1977: a wider region
 RADIO = (1.6, 1926, 1957)   # the Cardinals on KMOX's clear-channel signal and their radio network, the westernmost and
                             # southernmost club until the Dodgers and Giants moved west: a wider region in those seasons
 # Home television territories (the regional-network areas where a club's games are blacked out on MLB.TV), by state with a
 # few states split by area; from Wikipedia's "Major League Baseball blackout policy" and the Commons map "MLB Blackout
-# Areas.svg" (CC BY-SA), coded by hand. Inside its territory a club's local reach is TVD times longer, ignores state lines
+# Areas.svg" (CC BY-SA), coded by hand. Iowa is blacked out for six clubs but not all are carried
+# there (the article's example: the Brewers' network isn't), so here the Cubs count statewide, the Twins in the north, the
+# Royals in the southwest, the Cardinals in the southeast, and the Brewers and White Sox nowhere. Inside its territory a club's local reach is TVD times longer, ignores state lines
 # and never falls below TVF of its home strength (Alaska and Hawaii). Used today and for seasons from TV0 (regional
 # cable), with today's territories.
 TVD, TVF, TV0 = 2.5, 0.04, 1985
 TVT = {'SEA': 'WA OR ID MT AK', 'COL': 'CO WY UT NM MT NE:w KS:w SD:w', 'ARI': 'AZ NM UT NV:s',
        'LAD': 'CA:s NV:s HI', 'ANA': 'CA:s NV:s HI', 'SDP': 'CA:sd NV:s HI', 'SFG': 'CA:n NV HI', 'OAK': 'CA:n NV HI',
-       'TEX': 'TX OK AR LA NM:e', 'HOU': 'TX OK AR LA NM:e', 'KCR': 'MO:w KS NE OK AR IA',
-       'STL': 'MO IL:s AR IA KY:w TN:w IN:sw OK MS:n', 'CHC': 'IL:n IN:n IA', 'CHW': 'IL:n IN:n IA',
-       'MIL': 'WI IA MI:up', 'MIN': 'MN IA ND SD WI:w', 'DET': 'MI OH:nw', 'CLE': 'OH PA:nw',
+       'TEX': 'TX OK AR LA NM:e', 'HOU': 'TX OK AR LA NM:e', 'KCR': 'MO:w KS NE OK AR IA:sw',
+       'STL': 'MO IL:s AR IA:se KY:w TN:w IN:sw OK MS:n', 'CHC': 'IL:n IN:n IA', 'CHW': 'IL:n IN:n',
+       'MIL': 'WI MI:up', 'MIN': 'MN IA:n ND SD WI:w', 'DET': 'MI OH:nw', 'CLE': 'OH PA:nw',
        'CIN': 'OH:sw KY IN:se WV TN:e', 'PIT': 'PA:w WV OH:e MD:w NY:sw', 'ATL': 'GA AL SC NC TN MS FL:n',
        'FLA': 'FL', 'TBD': 'FL', 'WSN': 'MD DC VA DE PA:sc WV:e NC', 'BAL': 'MD DC VA DE PA:sc WV:e NC',
        'PHI': 'PA:e NJ:s DE', 'NYY': 'NY NJ:n CT:sw PA:ne', 'NYM': 'NY NJ:n CT:sw PA:ne', 'BOS': 'MA RI NH VT ME CT'}
@@ -93,7 +95,8 @@ TVS = {('MO', 'w'): lambda la, lo: lo < -91.5, ('IL', 's'): lambda la, lo: la < 
        ('MD', 'w'): lambda la, lo: lo < -78.0, ('NY', 'sw'): lambda la, lo: (lo < -78.5) & (la < 42.6),
        ('WV', 'e'): lambda la, lo: lo > -78.5, ('NJ', 'n'): lambda la, lo: la > 40.3, ('NJ', 's'): lambda la, lo: la <= 40.3,
        ('CT', 'sw'): lambda la, lo: lo < -72.8, ('FL', 'n'): lambda la, lo: (la > 29.8) & (lo < -82.0),
-       ('WI', 'w'): lambda la, lo: lo < -90.5}
+       ('WI', 'w'): lambda la, lo: lo < -90.5, ('IA', 'n'): lambda la, lo: la > 42.9,
+       ('IA', 'sw'): lambda la, lo: (lo < -94.0) & (la < 41.8), ('IA', 'se'): lambda la, lo: (lo > -92.3) & (la < 41.6)}
 # Triple-A affiliates (Wikipedia's International League and Pacific Coast League articles): a club's local pull gets AAW of
 # its home strength around its top farm club's park, fading by AAR miles. Today and seasons from AA0 (the 2021 alignment).
 AAW, AAR, AA0 = 0.3, 70.0, 2021
@@ -106,12 +109,13 @@ AAA = {'TOR': (42.883, -78.867), 'CHW': (35.228, -80.849), 'TBD': (35.992, -78.9
        'HOU': (29.623, -95.647), 'OAK': (36.152, -115.329), 'ARI': (39.528, -119.809), 'SFG': (38.580, -121.514),
        'ANA': (40.741, -111.893), 'SEA': (47.238, -122.498)}
 FIRST = 1901
+WT0, HLT = 10.0, 40.0        # weight of today's popularity in the history, halving every HLT seasons back
 HL = 25.0                   # legacy halves every HL seasons: baseball fandom is passed down
 WM, WL, WR, WC = 1.5, 1.5, 0.6, 1.0
 GLOB = (1920, 2010, 0.04, 0.20)   # base national share: GLOB[2] by GLOB[0] (before radio) to GLOB[3] by GLOB[1]
 LR = 0.06
-for _k in ('SUPER', 'D', 'K', 'OUT', 'OUTC', 'FLOOR', 'HC', 'DH', 'D2', 'R2', 'K2', 'LAM0', 'LAM1', 'LAMH', 'SB', 'G', 'KEEP',
-           'ADOPT', 'INM', 'PM', 'HL', 'WM', 'WL', 'WR', 'WC', 'LR', 'FIRST', 'TVD', 'TVF', 'AAW', 'AAR'):
+for _k in ('SUPER', 'SW', 'D', 'K', 'OUT', 'OUTC', 'FLOOR', 'HC', 'DH', 'D2', 'R2', 'K2', 'LAM0', 'LAM1', 'LAMH', 'SB', 'G', 'KEEP',
+           'ADOPT', 'INM', 'PM', 'HL', 'WM', 'WL', 'WR', 'WC', 'LR', 'FIRST', 'WT0', 'HLT', 'TVD', 'TVF', 'AAW', 'AAR'):
     if os.environ.get('FM_' + _k): globals()[_k] = float(os.environ['FM_' + _k])   # FM_<name>=value, for tuning
 FIRST = int(FIRST)
 CANST = ('ON', 'ONT', 'QUE', 'QC')
@@ -204,19 +208,23 @@ def model(teams, size, lam, super_on, y=None):
         tcan = t['st'] in CANST; cross = ISCAN != tcan
         near = np.clip((NEAR[1] - d0) / (NEAR[1] - NEAR[0]), 0, 1)
         f = np.where(cross, OUTC, np.where((CST == t['st']) | tcan, 1.0, OUT + (1 - OUT) * near))
-        dl = D * max(1.0, (size[i] / avg) ** SB) * (SUPER if super_on and t['id'] in ('ATL', 'CHC') else 1)
+        dl = D * max(1.0, (size[i] / avg) ** SB)
         if y and t['id'] == 'STL' and RADIO[1] <= y <= RADIO[2]: dl *= RADIO[0]
-        if (y is None or y >= TV0) and t['id'] in TVM:
-            m = TVM[t['id']]; f = np.where(m, 1.0, f); dlv = np.where(m, dl * TVD, dl)
-        else: dlv = dl
-        row = f / (1 + (d / dlv) ** K)
-        if dlv is not dl: row = np.where(m, np.maximum(row, TVF), row)
-        if (y is None or y >= AA0) and t['id'] in AAA:
-            row = row + AAW / (1 + (np.maximum(FLOOR, miles(LAT, LON, *AAA[t['id']])) / AAR) ** 3)
+        tv = (y is None or y >= TV0) and t['id'] in TVM
+        if tv: m = TVM[t['id']]; f = np.where(m, 1.0, f)
+        def base(dl):
+            r = f / (1 + (d / (np.where(m, dl * TVD, dl) if tv else dl)) ** K)
+            if tv: r = np.where(m, np.maximum(r, TVF), r)
+            if (y is None or y >= AA0) and t['id'] in AAA:
+                r = r + AAW / (1 + (np.maximum(FLOOR, miles(LAT, LON, *AAA[t['id']])) / AAR) ** 3)
+            return r / (r * POP).sum()
+        row = base(dl)
+        if super_on and t['id'] in ('ATL', 'CHC'):    # the superstation is a wider layer on top of the usual local base
+            row = (1 - SW) * row + SW * base(dl * SUPER)
         rowh = f / (1 + (np.maximum(5.0, d0) / DH) ** 3)
         d2 = D2 * R2 ** min(1.0, max(0.0, (lam[i] - LAM0) / (LAM1 - LAM0)))
         row2 = np.where(cross, OUTC, 1.0) / (1 + (d / d2) ** K2)
-        loc = (1 - HC) * row / (row * POP).sum() + HC * rowh / (rowh * POP).sum()
+        loc = (1 - HC) * row + HC * rowh / (rowh * POP).sum()
         F[:, i] = size[i] * (lam[i] * row2 / (row2 * POP).sum() + (1 - lam[i]) * loc)
     # transplants (US counties)
     sttot = np.array([(F[r] * POP[r, None]).sum(0) if len(r) else np.zeros(n) for r in STATE_ROWS])
@@ -284,6 +292,7 @@ lam = np.array([min(LAM1, max(LAM0, 0.30 + 0.35 * z), LAMH + (LAM1 - LAMH) * t['
 w = np.exp(G * lix); size = w / w.sum()
 F2 = model(teams, size, lam, True)
 sh, order, lead, marg, usf, led, ledp = summary(F2)
+TODAYX = {t['id']: (float(v), t['lat'], t['lon']) for t, v in zip(teams, (lix - lix.mean()) / (lix.std() or 1))}
 TOPQ = np.sort(size)[::-1][:round(len(teams) / 4)].sum()   # what the biggest quarter of clubs hold today
 outc = {US[j]['f']: [US[j]['pop'], [[int(i), round(float(sh[j, i]) * 100, 1)] for k, i in enumerate(order[j]) if k < 4 or sh[j, i] >= 0.006]] for j in range(NU)}
 out_t = [[t['id'], t['n'], t['c'], round(float(np.exp(lix[i])) * 100), round(float(usf[i]) * 100, 2), int(led[i]), int(ledp[i]),
@@ -324,7 +333,12 @@ for y in [LAST] + list(range(FIRST, LAST + 1)):           # quarter of clubs hol
                     'cr': sum(wt * v for wt, v in cw) / sum(wt for wt, _ in cw) if cw else 0.0,
                     'mkt': float((POP / (1 + (miles(LAT, LON, lat, lon) / 40.0) ** 3)).sum())})
     zM, zL, zR, zC = z(np.log([t['mkt'] for t in tms])), z(np.log([t['leg'] for t in tms])), z([t['rec'] for t in tms]), z([t['cr'] for t in tms])
-    lx = (WM * zM + WL * zL + WR * zR + WC * zC) / (WM + WL + WR + WC)
+    # today's measured popularity, fading back in time, for a franchise in the same city: fandom is inherited, so it says
+    # something about recent decades that winning doesn't (the Cubs' crowds and following through decades of losing)
+    wT = WT0 * 0.5 ** ((LAST - y) / HLT)
+    zT = np.array([TODAYX[t['id']][0] if t['id'] in TODAYX and miles(TODAYX[t['id']][1], TODAYX[t['id']][2], t['lat'], t['lon']) < 50
+                   else 0.0 for t in tms])
+    lx = (WM * zM + WL * zL + WR * zR + WC * zC + wT * zT) / (WM + WL + WR + WC + wT)
     if GH is None:
         q = round(len(tms) / 4); lo, hi = 0.05, 10.0
         for _ in range(60):
@@ -334,6 +348,8 @@ for y in [LAST] + list(range(FIRST, LAST + 1)):           # quarter of clubs hol
         GH = g; print('season-by-season spread G', round(GH, 2)); continue
     wv = np.exp(GH * lx); sz = wv / wv.sum()
     lm = np.clip(glob(y) + LR * zR + 0.05 * zL, 0.03, LAMH + (LAM1 - LAMH) * (glob(y) - GLOB[2]) / (GLOB[3] - GLOB[2]))
+    lm0 = min(glob(y), float(lm.max()))       # a winner's extra national following adds fans far away; it doesn't take them from home
+    sz = sz * (1 - lm0) / (1 - lm); sz = sz / sz.sum()
     F2 = model(tms, sz, lm, y >= SUPER0, y)
     _, _, lead_y, marg_y, usf_y, led_y, ledp_y = summary(F2)
     hist_out['y'][y] = {'t': [[t['id'], round(float(usf_y[i]) * 100, 2), int(led_y[i]), int(ledp_y[i]), round(float(lm[i]) * 100),
@@ -345,7 +361,7 @@ for y in [LAST] + list(range(FIRST, LAST + 1)):           # quarter of clubs hol
 
 meta = {'crowds': [YRS[0], YRS[-1]], 'views': [2016, 2025], 'pop': 2024, 'births': 2024, 'G': G, 'D': D, 'K': K, 'OUT': OUT,
         'OUTC': OUTC, 'FLOOR': FLOOR, 'HC': HC, 'DH': DH, 'D2': D2, 'R2': R2, 'K2': K2, 'LAM': [LAM0, LAM1, LAMH], 'SB': SB,
-        'NEAR': NEAR, 'KEEP': KEEP, 'ADOPT': ADOPT, 'INM': INM, 'PM': PM, 'WT': WT, 'SUPER': [SUPER, SUPER0], 'RADIO': RADIO, 'first': FIRST,
+        'NEAR': NEAR, 'KEEP': KEEP, 'ADOPT': ADOPT, 'INM': INM, 'PM': PM, 'WT': WT, 'SUPER': [SUPER, SUPER0, SW], 'TODAY': [WT0, HLT], 'TV': [TVD, TVF, TV0], 'AAA': [AAW, AAR, AA0], 'RADIO': RADIO, 'first': FIRST,
         'last': LAST, 'HL': HL, 'W': [WM, WL, WR, WC], 'GLOB': GLOB, 'TOPQ': round(float(TOPQ), 3), 'GH': round(float(GH), 2)}
 json.dump({'teams': out_t, 'c': outc, 'meta': meta}, open(os.path.join(site, 'fanmap.json'), 'w', encoding='utf8'),
           separators=(',', ':'), sort_keys=True)
