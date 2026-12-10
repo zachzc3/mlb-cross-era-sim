@@ -514,7 +514,7 @@ def spray(raw, lteams, by_retro, w):
     for (fid, s, pid), zs in bat.items():
         by_ts[(fid, s)].append((pid, zs))
     t = {}
-    for k in hit.keys() | alw.keys():
+    for k in sorted(hit.keys() | alw.keys()):
         L = lah.get(k)
         tops = sorted(by_ts[k], key=lambda q: (-sum(q[1][:7]), -sum(q[1])))[:12]
         t[f'{k[0]}|{k[1]}'] = [hit[k], alw[k], int(L['HR']) if L else None, int(L['HRA']) if L else None,
