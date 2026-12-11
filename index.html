@@ -97,7 +97,7 @@ footer{color:var(--mute);font-size:13px}
 .spr{max-width:560px;margin:10px auto 0}.spr svg{width:100%;height:auto;display:block}.spr text{font-size:12px;fill:var(--ink)}.spr .n{font-weight:700;font-size:15px}.spr .p{fill:var(--mute);font-size:11px}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V = '20261210d';</script>
+const DATA_V = '20261210e';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
@@ -219,7 +219,11 @@ const DATA_V = '20261210d';</script>
 <div class="card" style="margin-top:16px"><h2>World Series audiences, every year since 1968</h2><p class="note" style="margin:0 0 8px" id="tvNote">Loading…</p><div class="fig" style="height:280px"><svg id="tvSvg" role="img" aria-label="World Series TV rating by year"></svg><div class="tip" id="tvTip" hidden></div></div></div>
 <div class="card" style="margin-top:20px"><h2>Which clubs draw viewers</h2><p class="note" style="margin:0 0 8px" id="tvDrawNote"></p><div class="scroll"><table class="click" id="tvTeams"></table></div></div>
 <div class="card" style="margin-top:20px"><h2>Every World Series</h2><p class="note" style="margin:0 0 8px">Rating = share of US TV households watching the average game; share = of those with a TV on. Viewers are averaged over the series. Nielsen has counted out-of-home viewing since 2020 and streaming more recently, so figures across eras are not exactly alike. Tap a row for the champion’s season.</p><div class="scroll"><table class="click" id="tvTbl"></table></div></div>
-<p class="note" style="margin-top:12px">Source: Wikipedia, “<a href="https://en.wikipedia.org/wiki/World_Series_television_ratings" target="_blank" rel="noopener">World Series television ratings</a>” (CC BY-SA 4.0), which compiles Nielsen figures. US audiences only, so the Blue Jays’ Canadian viewers aren’t counted.</p>
+<div class="card" style="margin-top:20px"><h2>Ratings tracker: the latest audiences</h2><p class="note" style="margin:0 0 8px" id="tkNote">Loading…</p><div class="scroll"><table id="tkLatest"></table></div></div>
+<div class="card" style="margin-top:20px"><h2>Season by season</h2><p class="note" style="margin:0 0 8px">Average US viewers (millions) for each marquee event. A round’s figure is its average over every game (both series, for the Division Series and Wild Card). The World Series column is Wikipedia’s figure, as in the table above. Blank: no figure found. Hover a figure for its matchup; tap it for the source.</p><div class="scroll"><table id="tkSeasons"></table></div></div>
+<div class="card" style="margin-top:20px"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end"><h2 style="margin:0">Every game with a reported audience</h2><div class="ectl" style="margin:0"><div class="sm"><label for="tkYear">Season</label><select id="tkYear"></select></div><div class="grow" style="flex:0 1 240px"><label for="tkTeam">Club</label><select id="tkTeam"></select></div><div class="grow" style="flex:0 1 200px"><label for="tkKind">Games</label><select id="tkKind"><option value="">All</option><option value="game">Regular season</option><option value="post">Postseason</option><option value="ws">World Series</option><option value="lcs">LCS</option></select></div></div></div><p class="note" id="tkGNote" style="margin:8px 0"></p><div class="scroll" style="max-height:560px;overflow-y:auto"><table id="tkGames"></table></div></div>
+<div class="card" style="margin-top:20px"><h2>Which clubs draw in the regular season</h2><p class="note" style="margin:0 0 8px" id="tkDrawNote"></p><div class="scroll"><table class="click" id="tkDraw"></table></div></div>
+<p class="note" style="margin-top:12px">Sources: Wikipedia, “<a href="https://en.wikipedia.org/wiki/World_Series_television_ratings" target="_blank" rel="noopener">World Series television ratings</a>” (CC BY-SA 4.0), which compiles Nielsen figures. The tracker’s figures are Nielsen estimates as <a href="https://www.sportsmediawatch.com/tag/mlb-ratings/" target="_blank" rel="noopener">Sports Media Watch</a> reported them (© Sports Media Watch), each linked to its article. US audiences only, so the Blue Jays’ Canadian viewers aren’t counted.</p>
 </div></main>
 <main class="band" style="padding-top:0" id="vPark" hidden><div class="wrap">
 <div class="ectl"><div class="grow" style="flex:0 1 420px"><label for="pSel">Ballpark</label><select id="pSel"></select></div></div>
@@ -311,7 +315,7 @@ parks:'Every park that hosted a major league or Negro Leagues home game, how muc
 managers:'Every major league and Negro Leagues manager since 1876: official records, pennants, titles, and how far their teams\u2019 Elo rose in the games they ran.',
 postseason:'Every World Series and Negro World Series, every pennant, and how each franchise has done in October.',
 upsets:'The games Elo was surest about, and got wrong.',
-tv:'How many Americans watched every World Series since 1968, and which clubs drew them. The fan map counts this: a club the country tunes in for gets a bigger national following.'};
+tv:'How many Americans watched every World Series since 1968, and which clubs drew them, plus a tracker of the latest audiences: All-Star Game, every playoff round and national regular-season games. The fan map counts the World Series draw: a club the country tunes in for gets a bigger national following.'};
 function route(){
   const parts=location.hash.slice(1).split('/');let v=parts[0]||'sim';if(v==='playoffs')v='postseason';if(!VIEWS[v])v='sim';
   for(const [k,id] of Object.entries(VIEWS))$(id).hidden=k!==v;
@@ -751,8 +755,56 @@ const fmHash=(y,t)=>'fans'+(y?'/'+y:'')+(t?'/'+t:'');
 /* ---------------- TV ratings ---------------- */
 let TVP=null,TVR=null;
 function routeTv(){
-  TVP=TVP||Promise.all([J('ratings.json'),J('fanmap.json')]);
-  TVP.then(([r,fm])=>{TVR=r;drawTv(fm)}).catch(e=>{$('tvNote').textContent='Could not load the ratings: '+e.message});
+  TVP=TVP||Promise.all([J('ratings.json'),J('fanmap.json'),J('smw.json')]);
+  TVP.then(([r,fm,sm])=>{TVR=r;drawTv(fm);drawTrack(sm)}).catch(e=>{$('tvNote').textContent='Could not load the ratings: '+e.message});
+}
+const TKK={asg:'All-Star Game',hrd:'Home Run Derby',wc:'Wild Card',alds:'ALDS',nlds:'NLDS',alcs:'ALCS',nlcs:'NLCS',ws:'World Series',ps:'Whole postseason',game:'Regular season'};
+let TKS=null;
+function drawTrack(sm){
+  if(TKS===sm)return;TKS=sm;
+  const E=sm.e.map(([s,k,n,t,v,r,net,d,a])=>({s,k,n,t,v,r,net,d,a})),A=sm.a;
+  const src=o=>{const a=A[o.a];return a?`<a href="${esc(a[2])}" target="_blank" rel="noopener" title="${esc(a[1])}">${a[0]?a[0].slice(5).replace('-','/')+'/'+a[0].slice(2,4):'chart'}</a>`:''};
+  const mt=o=>o.t.length===2?o.t.map(t=>esc(tname(t,o.s))).join(o.k==='game'?' – ':' v '):'';
+  const ev=o=>TKK[o.k]+(o.n?' Game '+o.n:'');
+  const fv=v=>v>=1?v.toFixed(2)+'M':Math.round(v*1000)+'K';
+  // latest: the newest articles' figures
+  const lat=E.filter(o=>A[o.a]&&A[o.a][0]).sort((a,b)=>A[b.a][0].localeCompare(A[a.a][0])||b.v-a.v).slice(0,15);
+  const ys=[...new Set(E.map(o=>o.s))].sort((a,b)=>b-a);
+  $('tkNote').innerHTML=`${E.length.toLocaleString()} audiences from ${A.length-2} Sports Media Watch articles (${A.slice(2).map(a=>a[0]).sort()[0].slice(0,4)}–${ys[0]}) and its World Series (every game since 1972) and LCS (every game 2002–19) history charts. The most recent reports:`;
+  $('tkLatest').innerHTML=`<thead><tr><th>Reported</th><th class="l">Event</th><th class="l">Matchup</th><th>Network</th><th>Rating</th><th>Viewers</th></tr></thead><tbody>${lat.map(o=>`<tr><td>${src(o)}</td><td class="l">${o.s} ${ev(o)}</td><td class="l">${mt(o)}</td><td>${esc(o.net)}</td><td>${o.r??'–'}</td><td>${fv(o.v)}</td></tr>`).join('')}</tbody>`;
+  // season table
+  const W=TVR.ws,cols=['asg','hrd','wc','alds','nlds','alcs','nlcs','ws'];
+  const ev0={};E.forEach(o=>{if(!o.n&&o.k!=='game')(ev0[o.s]=ev0[o.s]||{})[o.k]=o});
+  const topg={};E.forEach(o=>{if(o.k==='game'&&(!topg[o.s]||o.v>topg[o.s].v))topg[o.s]=o});
+  const sy=[...new Set([...Object.keys(ev0).map(Number),...Object.keys(topg).map(Number)])].sort((a,b)=>b-a);
+  $('tkSeasons').innerHTML=`<thead><tr><th>Season</th>${cols.map(c=>`<th>${TKK[c]}</th>`).join('')}<th class="l">Top regular-season game</th></tr></thead><tbody>${sy.map(y=>`<tr><td>${y}</td>${cols.map(c=>{
+    if(c==='ws'){const w=W[y];return`<td title="${w?esc(tname(w.teams[0],y)+' v '+tname(w.teams[1],y)):''}">${w&&w.viewers?w.viewers.toFixed(2):''}</td>`}
+    const o=(ev0[y]||{})[c];if(!o)return'<td></td>';const a=A[o.a];
+    return`<td title="${esc(mt(o)||TKK[c])}${o.net?' · '+esc(o.net):''}"><a href="${esc(a[2])}" target="_blank" rel="noopener" style="color:inherit">${o.v.toFixed(2)}</a></td>`}).join('')}<td class="l">${topg[y]?`${mt(topg[y])} (${esc(topg[y].net)||'–'}) ${fv(topg[y].v)}`:''}</td></tr>`).join('')}</tbody>`;
+  // games
+  const G=E.filter(o=>o.k==='game'||o.n);
+  const gy=[...new Set(G.map(o=>o.s))].sort((a,b)=>b-a);
+  $('tkYear').innerHTML='<option value="">All seasons</option>'+gy.map(y=>`<option>${y}</option>`).join('');
+  const ids=Object.keys(TM).filter(t=>TM[t].active&&!TM[t].nel).sort((a,b)=>TM[a].nm.localeCompare(TM[b].nm));
+  $('tkTeam').innerHTML='<option value="">Every club</option>'+ids.map(t=>`<option value="${t}">${esc(TM[t].nm)}</option>`).join('');
+  $('tkYear').value=String(gy[0]);
+  const draw=()=>{const y=+$('tkYear').value||0,t=$('tkTeam').value,k=$('tkKind').value;
+    const L=G.filter(o=>(!y||o.s===y)&&(!t||o.t.includes(t))&&(!k||(k==='post'?o.k!=='game':k==='lcs'?/lcs/.test(o.k):o.k===k))).sort((a,b)=>b.v-a.v);
+    const vm=Math.max(...L.map(o=>o.v),1);
+    $('tkGNote').textContent=`${L.length} game${L.length===1?'':'s'}, biggest audience first. Regular-season games are national telecasts (Fox, FS1, ESPN, TBS, NBC, Netflix, Apple and others) whose audience an article gave; their date is the article’s. Regional windows (different games in different markets) are left out.`;
+    $('tkGames').innerHTML=`<thead><tr><th>#</th><th>Date</th><th class="l">Game</th><th class="l">Matchup</th><th>Network</th><th>Rating</th><th class="l">Viewers</th><th>Source</th></tr></thead><tbody>${L.slice(0,400).map((o,i)=>{const c=(TM[o.t[0]]||{}).c1||'var(--acc)';
+      return`<tr><td>${i+1}</td><td>${o.d?o.d:o.s}</td><td class="l">${o.s} ${ev(o)}</td><td class="l">${mt(o)}</td><td>${esc(o.net)}</td><td>${o.r??'–'}</td><td class="l"><span style="display:inline-block;height:10px;width:${(o.v/vm*110).toFixed(0)}px;background:${c};margin-right:6px;vertical-align:middle"></span>${fv(o.v)}</td><td>${src(o)}</td></tr>`}).join('')}</tbody>`};
+  ['tkYear','tkTeam','tkKind'].forEach(id=>$(id).onchange=draw);draw();
+  // regular-season draw: each game against its season's median national game
+  const med=a=>{const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+  const RG=E.filter(o=>o.k==='game'),sm2={},nm2={};RG.forEach(o=>{(sm2[o.s]=sm2[o.s]||[]).push(o.v);if(o.net)(nm2[o.s+o.net]=nm2[o.s+o.net]||[]).push(o.v)});const smed={};for(const y in sm2)smed[y]=med(sm2[y]);
+  const base=o=>o.net&&nm2[o.s+o.net]&&nm2[o.s+o.net].length>=4?med(nm2[o.s+o.net]):smed[o.s];
+  const by={};RG.forEach(o=>o.t.forEach(t=>{const b=by[t]=by[t]||{n:0,l:0,best:null,rec:0};b.n++;b.l+=Math.log(o.v/base(o));if(o.s>=2022)b.rec++;if(!b.best||o.v>b.best.v)b.best=o}));
+  const rows=ids.filter(t=>by[t]&&by[t].n>=3).map(t=>[t,by[t]]).sort((a,b)=>b[1].l/b[1].n-a[1].l/a[1].n);
+  const pc=v=>(v>=0?'+':'−')+Math.abs(Math.round(v*100))+'%';
+  $('tkDrawNote').innerHTML=`Each regular-season game in the tracker against the median game on the same network that season (or every network’s, where the tracker has fewer than four of that network’s games), averaged over a club’s games (geometric mean), so a 2012 figure and a 2026 one, or an ESPN game and a FOX one, count alike. It doesn’t take out the day or the opponent, and clubs on national TV more often are better measured. Clubs with at least three games. Tap a row to list its games.`;
+  $('tkDraw').innerHTML=`<thead><tr><th>#</th><th class="l">Club</th><th>Games</th><th>Since 2022</th><th>vs season median</th><th class="l">Biggest audience</th></tr></thead><tbody>${rows.map(([t,b],i)=>`<tr data-id="${t}"><td>${i+1}</td><td class="l"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:${TM[t].c1}"></span>${esc(TM[t].nm)}</td><td>${b.n}</td><td>${b.rec}</td><td>${pc(Math.exp(b.l/b.n)-1)}</td><td class="l">${b.best.s}: ${mt(b.best)} (${esc(b.best.net)||'–'}) ${fv(b.best.v)}</td></tr>`).join('')}</tbody>`;
+  $('tkDraw').onclick=e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;$('tkTeam').value=tr.dataset.id;$('tkYear').value='';$('tkKind').value='game';draw();$('tkGames').scrollIntoView({behavior:'smooth',block:'center'})};
 }
 function drawTv(fm){
   const R=TVR.ws,ys=Object.keys(R).map(Number).sort((a,b)=>a-b),m=fm.meta,DR=m.draw||{},tr=m.drawfit.trend;
