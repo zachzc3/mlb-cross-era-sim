@@ -99,10 +99,16 @@ def kind_of(subj, title):
 
 
 def network(sent):
+    """The first network the text names."""
+    hits = []
     for n in NETS:
-        if re.search(rf'\b{re.escape(n)}\b', sent):
-            return {'Fox': 'FOX', 'Apple': 'Apple TV'}.get(n, n)
-    return ''
+        m = re.search(rf'\b{re.escape(n)}\b', sent)
+        if m:
+            hits.append((m.start(), -len(n), n))
+    if not hits:
+        return ''
+    n = min(hits)[2]
+    return {'Fox': 'FOX', 'Apple': 'Apple TV', 'Fox Deportes': 'FOX'}.get(n, n)
 
 
 def sentences(text):
@@ -157,6 +163,158 @@ def tables():
     return rows
 
 
+NAME2ID = None
+
+
+def series_index():
+    """{season: [(kind, frozenset(teams), [winner, loser] or teams, games or None)]} from series.json, plus the 2026
+    bracket from Wikipedia's 2026 postseason article (raw/wiki_ratings/ps2026.json), which series.json doesn't reach."""
+    idx = defaultdict(list)
+    for y, rd, w, l, gw, gl, *_ in json.load(open(os.path.join(ROOT, 'series.json'), encoding='utf8')):
+        k = re.sub(r'\d', '', rd.lower())
+        k = 'wc' if k in ('alwc', 'nlwc', 'wc') else k
+        idx[y].append((k, frozenset((w, l)), [w, l], gw + gl))
+    fp = os.path.join(ROOT, 'raw', 'wiki_ratings', 'ps2026.json')
+    if os.path.exists(fp):
+        tm = {x['nm']: x['id'] for x in json.load(open(os.path.join(ROOT, 'teams.json'), encoding='utf8')) if x['active']}
+        tm.update({'Cleveland Guardians': 'CLE', 'Los Angeles Angels': 'ANA', 'Miami Marlins': 'FLA'})
+        w = json.load(open(fp, encoding='utf8'))['parse']['wikitext']['*']
+        pairs = re.findall(r'===+ *\(\w+\) ([A-Z][\w. ]+?) vs\. \(\w+\) ([A-Z][\w. ]+?) *===+', w)
+        kinds = ['wc'] * 4 + ['alds'] * 2 + ['nlds'] * 2 + ['alcs', 'nlcs', 'ws']
+        if len(pairs) == len(kinds) and 2026 not in idx:
+            for k, (a, b) in zip(kinds, pairs):
+                idx[2026].append((k, frozenset((tm[a], tm[b])), [tm[a], tm[b]], None))
+    return idx
+
+
+def po_games(posts, idx):
+    """Postseason games from the articles: a sentence whose subject names one "Game N" and whose verb is followed by
+    the audience ("Game 6 on Sunday night averaged a 2.4 rating and 5.14 million"), or "Game N (8.26M)". The series is
+    the one whose two clubs the sentence names ("Mariners-Blue Jays ... Game 7"), else the one the article was last
+    talking about, else the only series of a round the sentence names ("the ALCS"). Comparisons are skipped as in
+    main(). Returns {(season, kind, game, teams): [(viewers, rating, net, post, sentence)]}."""
+    out = defaultdict(list)
+    for pi, p in enumerate(posts):
+        mon, season = int(p['date'][5:7]), int(p['date'][:4])
+        if mon not in (9, 10, 11) or season not in idx:
+            continue
+        S = idx[season]
+
+        def by_pair(txt):
+            for m in PAIR.finditer(txt):
+                fs = frozenset((NICK[m.group(1)], NICK[m.group(2)]))
+                for x in S:
+                    if x[1] == fs:
+                        return x, m.start()
+            return None, None
+
+        def by_round(txt):
+            k = kind_of(txt, '')
+            hits = [x for x in S if x[0] == k]
+            return hits[0] if len(hits) == 1 else None
+
+        ctx = None
+        for sent in sentences(p['text']):
+            if ' | ' in sent:
+                continue
+            m = VERB.search(sent)
+            subj = sent[:m.start()] if m else sent
+            sx, _ = by_pair(subj) if m else (None, None)
+            rx = by_round(subj)
+            if not sx and ctx and ctx[0] in ('alcs', 'nlcs', 'alds', 'nlds'):
+                # "As for the National League, ..." switches to the other league's series of the same round
+                lg = 'nl' if re.search(r'National League|\bNL\b|NLCS|NLDS', subj) else \
+                     'al' if re.search(r'American League|\bAL\b|ALCS|ALDS', subj) else None
+                if lg and ctx[0][:2] != lg:
+                    other = [x for x in S if x[0] == lg + ctx[0][2:]]
+                    if len(other) == 1:
+                        sx = other[0]
+            if not sx and not ctx and rx:
+                sx = rx
+            if rx is None and kind_of(subj, '') and (sx or ctx):
+                # "Their ALDS Game 5 win": a round named with the club(s) in play -> that round's series of the club
+                k, base = kind_of(subj, ''), (sx or ctx)
+                hit = [x for x in S if x[0] == k and x[1] & base[1]]
+                if len(hit) == 1:
+                    sx = hit[0]
+            ctx0 = ctx
+            if sx and not re.search(r'last year|ago\b|previous|prior|since|than|compared|Compared|surpass|behind', subj):
+                ctx = sx
+            elif sx and m and GAME_N.search(subj) and not re.search(r'last year|ago\b|previous|prior|since', subj):
+                pass
+            else:
+                sx = None if sx and re.search(r'last year|ago\b|previous|prior|since', subj) else sx
+            yrs = {int(y) for y in re.findall(r'\b(?:19|20)\d\d\b', sent)}
+            # "Game N ... averaged ..."
+            gn = GAME_N.findall(subj)
+            syrs = {int(y) for y in re.findall(r'\b(?:19|20)\d\d\b', subj)}
+            if m and len(gn) == 1 and not syrs - {season} and not re.search(r'\bGames\b|window', subj):
+                last = re.split(r'[,;:(—–]', subj)[-1]
+                rest = sent[m.end():]
+                f = FIG.search(rest)
+                cut = OTHER_YEAR.search(rest)
+                if (f and f.start() <= 60 and not (cut and cut.start() < f.start()) and not OTHER_YEAR.search(last)
+                        and not re.search(r'\b(now|has|have|so far|last year|ago|previous)\b', subj)
+                        and not rest.lstrip().startswith('ing')):
+                    x = sx or ctx
+                    if x and not re.search(r'Canada|SportsNet|Japan|combined|global|Spanish|Univision',
+                                           subj + rest[:f.end() + 40]):
+                        v = millions(f.group(2))
+                        if v and v >= 0.5:
+                            out[(season, x[0], int(gn[0]), tuple(sorted(x[1])))].append(
+                                (v, float(f.group(1)) if f.group(1) else None, network(sent[:m.end() + f.end() + 30]),
+                                 pi, sent))
+            # "Game N (8.26M)"
+            for g in re.finditer(r'Game (\d)\b([^().;]{0,40}?)\((?:(\d{1,2}\.\d), )?(\d{1,2}\.\d{1,3})M\)', sent):
+                before = sent[max(0, g.start() - 50):g.start()] + g.group(2)
+                if yrs - {season} or re.search(r'last year|ago|since|previous|prior|than|from|record|ever|history', before):
+                    continue
+                x, _ = by_pair(sent[max(0, g.start() - 60):g.start()])
+                x = x or ctx0
+                if x:
+                    out[(season, x[0], int(g.group(1)), tuple(sorted(x[1])))].append(
+                        (float(g.group(4)), float(g.group(3)) if g.group(3) else None, network(g.group(2)), pi, sent))
+    return out
+
+
+AGO = {'last year': 1, 'a year ago': 1, 'two years ago': 2, 'three years ago': 3, 'four years ago': 4}
+
+
+def series_avgs(posts, idx):
+    """Whole-series averages (used for the LCS and World Series) named with the two clubs, in a recap or a comparison: "the four-game Brewers-Dodgers
+    NLCS averaged 7.53 million", "last year's series between the same two teams, which averaged 4.72 million",
+    "the six-game Cubs-Dodgers on FS1 in 2016 (7.0M)". The year is the one written ("in 2016"), or counted back
+    ("last year", "two years ago"), or the article's own; the two clubs must have met in exactly one series that
+    year, and the words must say it is a series, not one game."""
+    out = defaultdict(list)
+    for pi, p in enumerate(posts):
+        season = int(p['date'][:4]) - (1 if int(p['date'][5:7]) < 3 else 0)
+        for sent in sentences(p['text']):
+            if ' | ' in sent or 'Game' in sent and not re.search(r'(?:four|five|six|seven)-game', sent):
+                continue
+            for m in PAIR.finditer(sent):
+                fs = frozenset((NICK[m.group(1)], NICK[m.group(2)]))
+                win = sent[max(0, m.start() - 70):m.end() + 70]
+                f = re.search(r'\((?:\d{1,2}\.\d, )?(\d{1,2}\.\d{1,2})M\)|averaged (?:an? \d{1,2}\.\d (?:U\.S\. )?(?:rating )?and )?(\d{1,2}\.\d{1,2}) million', sent[m.end():m.end() + 90])
+                if not f or not re.search(r'[Ss]eries|ALCS|NLCS|\bLCS\b|ALDS|NLDS|(?:four|five|six|seven)-game', win):
+                    continue
+                if re.search(r'Game \d|games? \d|through|first (?:two|three|four)|Canada|combined|global', win):
+                    continue
+                pre = sent[max(0, m.start() - 70):m.start()]
+                post = sent[m.end():m.end() + 60]
+                yr = re.search(r'\b((?:19|20)\d\d)\b', post) or re.search(r'\b((?:19|20)\d\d)\b', pre)
+                ago = next((v for k, v in AGO.items() if k in pre or k in post[:40]), None)
+                y = int(yr.group(1)) if yr else season - ago if ago else season
+                hit = [x for x in idx.get(y, []) if x[1] == fs]
+                if len(hit) != 1:
+                    continue
+                v = float(f.group(1) or f.group(2))
+                if v < 1:
+                    continue
+                out[(y, hit[0][0], hit[0][1])].append((v, None, '', pi, sent))
+    return out
+
+
 def main():
     team_ids()
     posts = [json.loads(l) for l in open(os.path.join(ROOT, 'raw', 'smw', 'posts.jsonl'), encoding='utf8')]
@@ -207,8 +365,9 @@ def main():
             elif k in ('ws', 'alcs', 'nlcs', 'alds', 'nlds', 'wc'):
                 if re.search(r'\bGames\b|primetime games|afternoon games|first two|first three|weekday|weekend', subj):
                     continue
-                n = int(gn.group(1)) if gn else 0
-                key = (season, k, n, ())
+                if gn:
+                    continue          # po_games() reads those
+                key = (season, k, 0, ())
             elif k == 'ps':
                 if re.search(r'Games|round|series', subj, re.I):
                     continue
@@ -225,6 +384,12 @@ def main():
     for k, c in prev.items():
         if k not in cand:
             cand[k] = c
+    IDX = series_index()
+    for k, c in po_games(posts, IDX).items():
+        cand[k] += c
+    for (y, k, fs), c in series_avgs(posts, IDX).items():
+        if k in ('alcs', 'nlcs', 'ws') and not cand.get((y, k, 0, ())):
+            cand[(y, k, 0, ())] = c
     # regular-season games: merge posts within 8 days about the same two teams
     merged = defaultdict(list)
     games = sorted((k for k in cand if k[1] == 'game'), key=lambda k: k[2])
@@ -253,7 +418,7 @@ def main():
     np = len(PAGES)
     for season, kind, n, ids, v, rat, net, date, pg in tab:
         out.append([season, kind, n, ids, v, rat, net, date, pg])
-        have.add((season, kind, n))
+        have.add((season, kind, n, tuple(sorted(ids))))
     # series averages from complete tables
     games = defaultdict(list)
     for r in tab:
@@ -264,12 +429,12 @@ def main():
             continue
         sz = next((w + l for y, rd, a, b, w, l, *_ in SER if y == season and rd.lower() == kind), None)
         if sz and len({r[2] for r in g}) == sz:
-            have.add((season, kind, 0))
+            have.add((season, kind, 0, ()))
             rs_ = [r[5] for r in g if r[5]]
             out.append([season, kind, 0, tm, round(sum(r[4] for r in g) / sz, 3),
                         round(sum(rs_) / sz, 1) if len(rs_) == sz else None, g[0][6], g[0][7], g[0][8]])
     for k, c in merged.items():
-        if (k[0], k[1], k[2]) in have:
+        if (k[0], k[1], k[2], k[3] if k[2] else ()) in have:
             continue
         best = None
         for v, *_ in c:
@@ -289,7 +454,11 @@ def main():
         if pi not in used:
             used[pi] = np + len(used)
         date = posts[first[3]]['date'][:10]
-        tms = list(k[3]) or ser.get((k[0], k[1]), [])
+        sx = [x for x in IDX.get(k[0], []) if x[0] == k[1]]
+        if k[3]:
+            tms = next((x[2] for x in sx if x[1] == frozenset(k[3])), list(k[3]))
+        else:
+            tms = ser.get((k[0], k[1])) or (sx[0][2] if len(sx) == 1 else [])
         out.append([k[0], k[1], k[2] if isinstance(k[2], int) else 0, tms, round(v, 3), rat, net, date,
                     used[pi]])
         if DEBUG:
@@ -304,6 +473,42 @@ def main():
                 r.append('drop')
             seen.setdefault(k2, r)
     out = [r for r in out if r[-1] != 'drop']
+    # hand-read figures (scripts/smw_extra.json)
+    for y, k, n, tms, v, d, t0 in json.load(open(os.path.join(ROOT, 'scripts', 'smw_extra.json'), encoding='utf8'))['rows']:
+        pi = next((i for i, p in enumerate(posts) if p['date'][:10] == d and p['title'].startswith(t0)), None)
+        if pi is None:
+            raise SystemExit(f'smw_extra: no article {d} {t0}')
+        if pi not in used:
+            used[pi] = np + len(used)
+        if n:
+            sx = next((x for x in IDX.get(y, []) if x[0] == k and x[1] == frozenset(tms)), None)
+            if not sx:
+                raise SystemExit(f'smw_extra: no series {y} {k} {tms}')
+            out = [r for r in out if not (r[0] == y and r[1] == k and r[2] == n and frozenset(r[3]) == sx[1])]
+            out.append([y, k, n, sx[2], v, None, '', d, used[pi]])
+        elif not any(r[0] == y and r[1] == k and not r[2] for r in out):
+            sx = [x for x in IDX.get(y, []) if x[0] == k]
+            out.append([y, k, 0, sx[0][2] if len(sx) == 1 else [], v, None, '', d, used[pi]])
+    # no game past the end of its series
+    ln = {(y, x[0], x[1]): x[3] for y, S in IDX.items() for x in S}
+    out = [r for r in out if not r[2] or r[1] == 'game' or not ln.get((r[0], r[1], frozenset(r[3])))
+           or r[2] <= ln[(r[0], r[1], frozenset(r[3]))]]
+    # a round with no stated average: the mean of its games, when every game of every series in it is here
+    gm = defaultdict(dict)
+    for r in out:
+        if r[2] and r[1] != 'game':
+            gm[(r[0], r[1], frozenset(r[3]))][r[2]] = r
+    have0 = {(r[0], r[1]) for r in out if not r[2] and r[1] != 'game'}
+    for y, S in IDX.items():
+        for k in {x[0] for x in S}:
+            if (y, k) in have0:
+                continue
+            ss = [x for x in S if x[0] == k]
+            if any(x[3] is None or len(gm.get((y, k, x[1]), {})) != x[3] for x in ss):
+                continue
+            g = [r for x in ss for r in gm[(y, k, x[1])].values()]
+            out.append([y, k, 0, ss[0][2] if len(ss) == 1 else [], round(sum(r[4] for r in g) / len(g), 3), None,
+                        g[0][6], max(r[7] for r in g), max(g, key=lambda r: r[7])[8]])
     arts = [['', t, u] for _, u, t in PAGES] + [None] * len(used)
     for pi, i in used.items():
         p = posts[pi]

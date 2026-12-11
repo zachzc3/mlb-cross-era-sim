@@ -1,0 +1,32 @@
+{
+  "about": "Figures read by hand from Sports Media Watch articles where build_smw.py's sentence reader misses them or puts them on the wrong game. Each: [season, kind, game (0 = the round's average), [two clubs] or [], millions, article date, article title start]. A game row replaces the reader's figure for that game; a round row fills a round with no figure.",
+  "rows": [
+    [2020, "wc", 1, ["NYY", "CLE"], 2.59, "2020-10-03", "Yankees-Indians leads"],
+    [2020, "wc", 2, ["NYY", "CLE"], 2.54, "2020-10-03", "Yankees-Indians leads"],
+    [2020, "wc", 2, ["STL", "SDP"], 2.33, "2020-10-03", "Yankees-Indians leads"],
+    [2020, "wc", 1, ["LAD", "MIL"], 1.09, "2020-10-03", "Yankees-Indians leads"],
+    [2020, "wc", 0, [], 1.7, "2022-10-11", "Padres-Mets dominates"],
+    [2020, "nlcs", 2, ["LAD", "ATL"], 2.46, "2020-10-16", "LCS gets FOX bump"],
+    [2020, "alcs", 3, ["TBD", "HOU"], 2.12, "2020-10-16", "LCS gets FOX bump"],
+    [2020, "alcs", 4, ["TBD", "HOU"], 2.72, "2020-10-16", "LCS gets FOX bump"],
+    [2020, "alcs", 1, ["TBD", "HOU"], 2.07, "2021-10-19", "LCS surging over 2020"],
+    [2020, "nlcs", 7, ["LAD", "ATL"], 9.91, "2025-10-22", "ALCS Game 7 nears nine million"],
+    [2021, "wc", 1, ["LAD", "STL"], 6.67, "2021-10-07", "Ratings: NL Wild Card"],
+    [2022, "nlds", 0, [], 3.3, "2022-10-19", "Yankees-Guardians viewership"],
+    [2022, "nlds", 2, ["PHI", "ATL"], 4.2, "2022-10-13", "Ratings: MLB Postseason"],
+    [2022, "nlcs", 1, ["PHI", "SDP"], 4.1, "2022-10-19", "Yankees-Guardians viewership"],
+    [2023, "alcs", 0, [], 5.05, "2023-10-25", "Nearly nine million"],
+    [2023, "nlcs", 7, ["ARI", "PHI"], 8.99, "2023-10-25", "Nearly nine million"],
+    [2023, "nlds", 0, [], 3.74, "2024-10-12", "Padres-Dodgers Game 5"],
+    [2024, "nlds", 0, [], 4.1, "2024-10-12", "Padres-Dodgers Game 5"],
+    [2024, "alds", 0, [], 3.02, "2025-10-14", "Marathon Tigers-Mariners"],
+    [2024, "nlcs", 0, [], 5.63, "2026-10-19", "Brewers"],
+    [2024, "alcs", 0, [], 5.0, "2025-10-22", "ALCS Game 7 nears nine million"],
+    [2025, "nlcs", 0, [], 4.72, "2026-10-19", "Brewers"],
+    [2025, "alcs", 0, [], 4.99, "2026-10-19", "Brewers"],
+    [2025, "alcs", 4, ["TOR", "SEA"], 2.96, "2025-10-22", "ALCS Game 7 nears nine million"],
+    [2025, "wc", 3, ["NYY", "BOS"], 7.44, "2026-10-02", "Quickie Red Sox-Yankees"],
+    [2026, "nlcs", 2, ["MIL", "LAD"], 7.04, "2026-10-16", "Something brewing"],
+    [2026, "nlcs", 3, ["MIL", "LAD"], 6.74, "2026-10-16", "Something brewing"]
+  ]
+}
