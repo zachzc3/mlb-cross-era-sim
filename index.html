@@ -264,7 +264,7 @@ const DATA_V = '20261225a';</script>
 <main class="band" style="padding-top:0" id="vPark" hidden><div class="wrap">
 <div class="ectl"><div class="grow" style="flex:0 1 420px"><label for="pSel">Ballpark</label><select id="pSel"></select></div></div>
 <div class="card" style="margin-top:16px"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end"><h2 style="margin:0">Ballpark map</h2><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end"><div><label>Show</label><div class="seg" id="mapShow"><button data-v="all" aria-pressed="true">Every park</button><button data-v="yr" aria-pressed="false">One season</button></div></div><div class="sm" style="flex:0 0 100px"><label for="mapYr">Season</label><select id="mapYr"></select></div><div><label>Colour</label><div class="seg" id="mapCol"><button data-v="kind" aria-pressed="true">League</button><button data-v="pf" aria-pressed="false">Run factor</button><button data-v="edge" aria-pressed="false">Home edge</button></div></div></div></div>
-<div class="fig" id="mapFig" style="height:clamp(300px,52vw,560px);margin-top:12px;touch-action:none"><svg id="mapSvg" role="img" aria-label="Map of ballparks"></svg><div class="tip" id="mapTip" hidden></div></div>
+<div class="fig" id="mapFig" style="height:clamp(300px,52vw,560px);margin-top:12px;touch-action:pan-y"><svg id="mapSvg" role="img" aria-label="Map of ballparks"></svg><div class="tip" id="mapTip" hidden></div></div>
 <p class="note" id="mapNote"></p></div>
 <section class="board" style="margin-top:20px"><div class="thead" id="pHead"></div><div class="facts six" id="pFacts"></div></section>
 <div class="card" style="margin-top:20px"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end"><h2 style="margin:0">Home run spray chart</h2><div class="sm" style="flex:0 0 160px"><label for="sprYr">Seasons</label><select id="sprYr"></select></div></div><div class="spr" id="sprP"></div><p class="note" id="sprPNote"></p></div>
@@ -1067,7 +1067,8 @@ function drawMap(){
     g+='</g>';
     svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
     const G=svg.querySelector('#mapG'),apply=t=>{mapT=t;G.setAttribute('transform',`translate(${t.x},${t.y}) scale(${t.k})`);for(const c of G.querySelectorAll('circle')){c.setAttribute('transform',`translate(${c.getAttribute('cx')*(1-1/t.k)},${c.getAttribute('cy')*(1-1/t.k)}) scale(${1/t.k})`)}};
-    mapZ=d3.zoom().scaleExtent([1,24]).translateExtent([[0,0],[W,H]]).on('zoom',e=>apply(e.transform));d3.select(svg).call(mapZ).on('dblclick.zoom',null);
+    // One finger scrolls the page until the map is zoomed in; two fingers always work the map.
+    mapZ=d3.zoom().scaleExtent([1,24]).translateExtent([[0,0],[W,H]]).filter(e=>e.touches?e.touches.length>1||d3.zoomTransform(svg).k>1.01:(!e.ctrlKey||e.type==='wheel')&&!e.button).on('zoom',e=>{svg.style.touchAction=e.transform.k>1.01?'none':'pan-y';apply(e.transform)});d3.select(svg).call(mapZ).on('dblclick.zoom',null);
     d3.select(svg).call(mapZ.transform,d3.zoomIdentity.translate(mapT.x,mapT.y).scale(mapT.k));
     const tip=$('mapTip');
     svg.onmousemove=e=>{const c=e.target.closest('circle.pk');if(!c){tip.hidden=true;return}const p=PX[c.dataset.id],bb=fig.getBoundingClientRect();
