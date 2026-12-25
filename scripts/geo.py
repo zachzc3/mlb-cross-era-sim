@@ -31,7 +31,7 @@ UA = 'baseball-history-site/1.0'
 API = 'https://en.wikipedia.org/w/api.php'
 
 # park id -> Wikipedia title, where the automatic search picks the wrong article or none
-MANUAL = {'BAL07': 'Union Park (Baltimore)', 'NYC03': 'Polo Grounds', 'NYC04': 'Polo Grounds', 'ARL03': 'Globe Life Field',
+MANUAL = {'LAS02': 'Las Vegas Ballpark', 'BAL07': 'Union Park (Baltimore)', 'NYC03': 'Polo Grounds', 'NYC04': 'Polo Grounds', 'ARL03': 'Globe Life Field',
           'CHI02': '23rd Street Grounds', 'JKV01': 'Durkee Field', 'DAL01': 'Burnett Field', 'GEA01': 'Geauga Lake (amusement park)'}
 # park id -> city article, where Retrosheet's city is misspelt or missing
 CITY_FIX = {'YOU01': 'Youngstown, Ohio'}

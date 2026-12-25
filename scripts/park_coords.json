@@ -2686,5 +2686,35 @@
 -88.9319,
 "West Frankfort, Illinois",
 0
+],
+"LAS02": [
+36.1523,
+-115.3294,
+"Las Vegas Ballpark",
+1
+],
+"DAY04": [
+39.7594,
+-84.1917,
+"Dayton, Ohio",
+0
+],
+"TRE03": [
+40.2203,
+-74.7658,
+"Trenton, New Jersey",
+0
+],
+"SDK01": [
+41.4556,
+-82.7139,
+"Sandusky, Ohio",
+0
+],
+"MID05": [
+40.6383,
+-80.4525,
+"Midland, Pennsylvania",
+0
 ]
 }

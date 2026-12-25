@@ -8,7 +8,7 @@ home crowds). From site_dir: seasons.json, parks.json, teams.json.
 TODAY (fanmap.json). Each of the 30 clubs gets a popularity index, a weighted geometric mean of three signals against the
 average club: English Wikipedia pageviews of its article (the median year of 2016-2025, the Athletics' of 2016-19 before
 the relocation news; counted double; wiki_views.json from fetch_wiki_views.py, CC0), its median season home crowd
-(2015-2025 without 2020, counted double) and its October points (postseason appearances, pennants and titles, every
+(2015-2026 without 2020, counted double) and its October points (postseason appearances, pennants and titles, every
 season, plus 10; seasons in another city count a third; counted half). Its share of fans is the index to the power G.
 How national: Wikipedia interest beyond what its home crowds predict (least-squares residual of log views on log crowd),
 0.30 + 0.35 x that, between LAM0 and LAM1, at most LAMH + (LAM1 - LAMH) x October points / the most.
