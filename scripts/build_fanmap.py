@@ -2,7 +2,7 @@
 Football Simulator's fan map, with baseball's signals, and like the NBA site's, also run season by season.
 Usage: python -I build_fanmap.py <site_dir> <raw_dir> <wiki_views.json> <county_births.json>
 Reads from raw_dir: census/counties-10m.json (us-atlas 3, ISC; Census cartographic boundaries), census/co-est2024-alldata.csv
-(Census Bureau county population estimates, July 2024, public domain) and gl1871_2025/gl*.txt (Retrosheet game logs, for
+(Census Bureau county population estimates, July 2024, public domain) and gl1871_<last season>/gl*.txt (Retrosheet game logs, for
 home crowds). From site_dir: seasons.json, parks.json, teams.json.
 
 TODAY (fanmap.json). Each of the 30 clubs gets a popularity index, a weighted geometric mean of three signals against the
@@ -264,7 +264,7 @@ for (tid, pk), k in use.items():                                                
 owner = {(r['pk'], r['s']): r['id'] for r in S if r.get('pk') and r['lg'] in ('AL', 'NL', 'FL')}
 crowd = defaultdict(lambda: defaultdict(list))                                           # (club, season) home crowds
 for y in range(FIRST, LAST + 1):
-    for row in csv.reader(open(os.path.join(raw, 'gl1871_2025', f'gl{y}.txt'), encoding='latin1')):
+    for row in csv.reader(open(os.path.join(raw, f'gl1871_{LAST}', f'gl{y}.txt'), encoding='latin1')):
         tid = owner.get((row[16], y))
         if tid and row[17].strip().isdigit() and int(row[17]) > 0: crowd[tid][y].append(int(row[17]))
 def q_oct(r): return (1 if r.get('po') else 0) + (1 if r.get('pen') else 0) + (1 if r.get('champ') else 0)

@@ -2,10 +2,11 @@
 
 python -I scripts/build.py raw .
 
-raw/gl1871_2025/*.txt         Retrosheet game logs (regular season gl1876-gl2025, postseason glwc/gldv/gllc/glws)
+raw/gl1871_2026/*.txt         Retrosheet game logs (regular season gl1876-gl2026, postseason glwc/gldv/gllc/glws)
 raw/negroleagues/gameinfo.csv Retrosheet Negro Leagues game file
 raw/ballparks/ballparks.csv   Retrosheet ballpark codes
 raw/lahman/Teams.csv, SeriesPost.csv, TeamsFranchises.csv, Managers.csv, People.csv   Lahman Baseball Database 2025 (CC BY-SA 3.0)
+(2026 rows from scripts/fill_lahman.py until Lahman's 2026 version is out)
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet.
 Interested parties may contact Retrosheet at "www.retrosheet.org".
@@ -28,7 +29,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from franchises import ACTIVE, LEAGUES, MLB_LEAGUES, NEGRO_COLOURS, ROUND_ORDER, ROUNDS, SHORT  # noqa: E402
 
-FIRST, LAST = 1876, 2025
+FIRST, LAST = 1876, 2026
 NEL_FIRST, NEL_LAST = 1920, 1948
 K = 4.0             # Elo K for a 154/162-game season; shorter seasons get a larger K (see k_scale)
 HFA = 28.0          # Elo points of home field
@@ -48,7 +49,7 @@ def read_lahman(raw):
 def load(raw, by_retro):
     """Every game as a dict; teams are Lahman franchIDs."""
     games = []
-    gl = os.path.join(raw, 'gl1871_2025')
+    gl = os.path.join(raw, f'gl1871_{LAST}')
     files = [(f, '') for f in sorted(glob.glob(os.path.join(gl, 'gl[12]*.txt')))]
     files += [(os.path.join(gl, k + '.txt'), v) for k, v in PO_FILES.items()]
     for f, po in files:
@@ -472,7 +473,7 @@ def main(raw, out):
 
 
 ZONES = ('LF line', 'LF', 'LC', 'CF', 'RC', 'RF', 'RF line')
-HR_RE = re.compile(r'^HR?(\d)?(?=[/.+#!?]|$)')
+HR_RE = re.compile(r'^HR?(\d+)?(?=[/.+#!?]|$)')
 LOC_RE = re.compile(r'^[FLGP]?([1-9]{1,2}[A-Z]*)[+-]?$')
 
 
