@@ -1024,7 +1024,7 @@ function setupMap(){
 }
 function drawMap(){
   const fig=$('mapFig'),svg=$('mapSvg');
-  if(!window.d3||!window.topojson){$('mapNote').textContent='Loading the map…';mapLib().then(drawMap).catch(e=>{$('mapNote').textContent='The map could not be loaded.';console.error(e)});return}
+  if(!window.d3||!window.topojson||!MAPLIB){$('mapNote').textContent='Loading the map…';mapLib().then(drawMap).catch(e=>{$('mapNote').textContent='The map could not be loaded.';console.error(e)});return}
   MAPLIB.then(geo=>{
     const W=fig.clientWidth||900,H=fig.clientHeight||500,show=segv('mapShow'),col=segv('mapCol'),yr=+$('mapYr').value,cur=$('pSel').value;
     const parks=PK.filter(p=>p.ll&&p.ll[0]>20&&(show==='all'||p.ys.some(y=>y[0]===yr)));
