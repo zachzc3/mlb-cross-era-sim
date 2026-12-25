@@ -22,6 +22,16 @@ h2{font-size:28px;line-height:1.1;margin:0 0 12px;font-weight:600}
 .tabs a{font:600 17px "Barlow Condensed";color:var(--mute);text-decoration:none;padding:7px 11px;border-bottom:3px solid transparent;margin-bottom:-2px;min-height:38px;white-space:nowrap;border-radius:4px 4px 0 0}
 .tabs a:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .tabs a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
+/* Phones: one swipeable row of tabs, with a pinned button that opens the full list. */
+.tabs .alltabs{display:none}
+@media(max-width:760px){
+.tabs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-padding:0 84px 0 8px;overscroll-behavior-x:contain}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;min-height:44px;padding-block:10px;margin-bottom:0}
+.tabs .alltabs{display:block;position:sticky;right:0;flex:none;margin-left:auto;min-height:44px;padding:0 4px 0 12px;border:0;border-radius:0;background:var(--bg);box-shadow:-14px 0 12px -2px var(--bg);color:var(--ink);font:600 17px "Barlow Condensed";white-space:nowrap;cursor:pointer}
+.tabs.open{flex-wrap:wrap;overflow:visible}
+.tabs.open .alltabs{position:static;box-shadow:none}
+}
 .pick{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:end;margin-top:22px}
 .side{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;border-top:6px solid var(--a);background:var(--card);padding:12px;border-radius:6px}
 .side.b{border-color:var(--b)}
@@ -116,6 +126,20 @@ const DATA_V = '20261225a';</script>
 <h1 id="h1">Any team, any season, one ballpark</h1>
 <p class="lede" id="lede"></p>
 <nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#managers">Managers</a><a href="#hitters">Hitters</a><a href="#rivals">Rivalries</a><a href="#fans">Fan map</a><a href="#tv">TV ratings</a><a href="#parks">Ballparks</a><a href="#postseason">Postseason &amp; World Series</a><a href="#upsets">Upsets</a></nav>
+<script>
+// Phones show the tabs in one row: keep the current one in view, and let "All" open the full list.
+(()=>{
+  const nav=document.querySelector('.tabs'),all=document.createElement('button');
+  all.type='button';all.className='alltabs';
+  const open=on=>{nav.classList.toggle('open',on);all.setAttribute('aria-expanded',on);all.setAttribute('aria-label',on?'Show fewer views':'Show all views');all.textContent=on?'Less ▴':'All ▾';if(!on)show()};
+  const show=()=>{const a=nav.querySelector('[aria-current=page]');if(a)nav.scrollLeft+=a.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-all.offsetWidth-a.offsetWidth)/2};
+  all.onclick=()=>open(!nav.classList.contains('open'));
+  nav.append(all);open(false);
+  nav.addEventListener('click',e=>{if(e.target.closest('a'))open(false)});
+  new MutationObserver(show).observe(nav,{subtree:true,attributeFilter:['aria-current']});
+  document.fonts?.ready.then(show);addEventListener('resize',show);
+})();
+</script>
 </div></header>
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
